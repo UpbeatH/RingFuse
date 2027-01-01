@@ -519,29 +519,34 @@ def build_fig4_known_selectivity(data: dict) -> None:
     x = np.arange(len(rates))
 
     series_spec = [
-        ("S1", "Raw-CPU-Buf", C_SLATE, "s", ":", 0.90),
-        ("S3", "FPcompress-GPU", C_BLUE_DARK, "D", "-.", 1.05),
-        ("S1d", "Raw-CPU-Direct", C_PURPLE, "*", "--", 1.05),
-        ("S5", "RF-ExprHalo", C_RF_MID, "^", "-", 1.18),
-        ("S6", "RF-MatRefine", C_RF_DARK, "o", "-", 1.28),
+        ("S1", "Raw-CPU-Buf", C_SLATE, "s", ":", 0.90, -0.06),
+        ("S3", "FPcompress-GPU", C_BLUE_DARK, "D", "-.", 1.05, 0.00),
+        ("S1d", "Raw-CPU-Direct", C_PURPLE, "*", "--", 1.05, 0.00),
+        ("S5", "RF-ExprHalo", C_RF_MID, "^", "-", 1.15, -0.06),
+        ("S6", "RF-MatRefine", C_RF_DARK, "o", "-", 1.25, +0.06),
     ]
 
     for ax, dom, cap, cap_lbl in [
         (ax_a, "Nyx", 192, "(a) Nyx 512\u00b3 (192M Cap)"),
         (ax_b, "Runko", 256, "(b) Runko 640\u00b3 (256M Cap)"),
     ]:
-        for arm, lbl, col, mk, ls, lw in series_spec:
+        for arm, lbl, col, mk, ls, lw, dx in series_spec:
             ys = [p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms"] for r in rates]
             ylo = [max(0.0, ys[i] - p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms_ci95"][0]) for i, r in enumerate(rates)]
             yhi = [max(0.0, p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms_ci95"][1] - ys[i]) for i, r in enumerate(rates)]
-            ax.errorbar(x, ys, yerr=[ylo, yhi], label=lbl, color=col, marker=mk, markersize=3.1,
-                        linestyle=ls, linewidth=lw, elinewidth=0.55, capsize=1.2)
-        s7_x = [1, 3]
-        s7_y = [p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms"] for r in (1, 10)]
-        ax.scatter(s7_x, s7_y, marker="P", s=19, color=C_AMBER_DARK, zorder=6, label="RF-TwoTier-GPU")
+            ax.errorbar(x + dx, ys, yerr=[ylo, yhi], label=lbl, color=col, marker=mk, markersize=2.7,
+                        linestyle=ls, linewidth=lw, elinewidth=0.65, capsize=1.85, capthick=0.65)
+        s7_rates = [1, 10]
+        s7_x = np.array([1.06, 3.06])
+        s7_y = [p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms"] for r in s7_rates]
+        s7_lo = [max(0.0, s7_y[i] - p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms_ci95"][0]) for i, r in enumerate(s7_rates)]
+        s7_hi = [max(0.0, p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms_ci95"][1] - s7_y[i]) for i, r in enumerate(s7_rates)]
+        ax.errorbar(s7_x, s7_y, yerr=[s7_lo, s7_hi], marker="P", markersize=3.4, linestyle="None",
+                    color=C_AMBER_DARK, elinewidth=0.65, capsize=1.85, capthick=0.65, zorder=6, label="RF-TwoTier-GPU")
 
         ax.set_yscale("log")
         ax.set_ylim(45.0, 2200.0)
+        ax.set_xlim(-0.28, 4.28)
         ax.set_yticks([50, 100, 200, 500, 1000, 2000])
         ax.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{int(y)}"))
         ax.set_xticks(x)
