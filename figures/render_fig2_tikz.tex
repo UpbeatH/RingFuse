@@ -1,0 +1,275 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage[scaled=0.92]{inconsolata}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+
+% Unified PVLDB Semantic Palette
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+\definecolor{laneArch}{HTML}{F8FAFC}
+\definecolor{laneRout}{HTML}{F0FDF4}
+\definecolor{laneExec}{HTML}{EFF6FF}
+
+\definecolor{rfDeep}{HTML}{0F766E}
+\definecolor{rfMid}{HTML}{14B8A6}
+\definecolor{rfLight}{HTML}{CCFBF1}
+\definecolor{rfPale}{HTML}{F0FDFA}
+
+\definecolor{blDeep}{HTML}{1D4ED8}
+\definecolor{blMid}{HTML}{60A5FA}
+\definecolor{blLight}{HTML}{DBEAFE}
+
+\definecolor{amDeep}{HTML}{B45309}
+\definecolor{amMid}{HTML}{F59E0B}
+\definecolor{amLight}{HTML}{FEF3C7}
+
+\definecolor{slDeep}{HTML}{334155}
+\definecolor{slMid}{HTML}{94A3B8}
+\definecolor{slLight}{HTML}{E2E8F0}
+
+\definecolor{rdDeep}{HTML}{BE123C}
+\definecolor{rdLight}{HTML}{FFE4E6}
+
+\newcommand{\stepbadge}[3]{%
+  \node[circle,fill=rfDeep,text=white,inner sep=0pt,minimum size=4.5mm,
+        font=\rmfamily\bfseries\fontsize{7.8}{7.8}\selectfont] at (#1,#2) {#3};%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Latex,
+  card/.style={rounded corners=3pt, fill=white, line width=0.85pt},
+  hdr/.style={font=\rmfamily\bfseries\fontsize{8.3}{9.6}\selectfont, text=ink},
+  ttl/.style={font=\rmfamily\bfseries\fontsize{7.4}{8.7}\selectfont, text=ink},
+  sub/.style={font=\rmfamily\fontsize{6.15}{7.4}\selectfont, text=muted},
+  tinytag/.style={font=\rmfamily\fontsize{6.1}{7.2}\selectfont, text=ink},
+  flow/.style={->, line width=1.05pt, draw=rfDeep},
+  auxflow/.style={->, line width=0.95pt, draw=blDeep}
+]
+
+% ============================================================================
+% 0. Three Subtle Borderless Physical-Tier Swimlanes (NO Outer Container Boxes!)
+% ============================================================================
+\fill[laneArch, rounded corners=4pt] (0.00, 0.06) rectangle (4.76, 6.26);
+\fill[laneRout, rounded corners=4pt] (4.94, 0.06) rectangle (8.72, 6.26);
+\fill[laneExec, rounded corners=4pt] (8.90, 0.06) rectangle (19.16, 6.26);
+
+\node[hdr, anchor=west] at (0.16, 5.98) {I. Two-Tier Compressed Archive};
+\stepbadge{5.22}{5.98}{1}
+\node[hdr, anchor=west] at (5.50, 5.98) {II. Admission \& Router};
+\node[hdr, anchor=west] at (9.10, 5.98) {III. Bounded Host Arena \& Certified Stencil Execution};
+
+% ============================================================================
+% I. SWIMLANE 1: Concrete Archive Data Structures
+% ============================================================================
+
+% --- Card 1A: Base Z-Strip Slabs (.rfslab) ---
+\draw[card, draw=rfDeep] (0.16, 4.26) rectangle (4.60, 5.68);
+\fill[rfLight, draw=rfDeep, line width=0.6pt]
+  (0.30, 4.54) -- (1.10, 4.54) -- (1.36, 4.75) -- (0.56, 4.75) -- cycle;
+\fill[rfMid!45, draw=rfDeep, line width=0.6pt]
+  (0.30, 4.81) -- (1.10, 4.81) -- (1.36, 5.02) -- (0.56, 5.02) -- cycle;
+\fill[rfDeep!75, draw=rfDeep, line width=0.6pt]
+  (0.30, 5.08) -- (1.10, 5.08) -- (1.36, 5.29) -- (0.56, 5.29) -- cycle;
+\node[ttl, anchor=west] at (1.46, 5.40) {Base Z-Strips (\texttt{.rfslab})};
+\node[sub, anchor=west] at (1.46, 5.06) {Active tier: SZ3 / Light / GPU};
+\fill[amLight, draw=amDeep, rounded corners=1.6pt, line width=0.5pt] (1.48, 4.38) rectangle (4.44, 4.80);
+\node[tinytag] at (2.96, 4.59) {Exact $\varepsilon_\alpha$ + \texttt{.rfside} patches};
+
+% --- Card 1B: Block Extrema Index (.rfqblk) ---
+\draw[card, draw=amDeep] (0.16, 2.30) rectangle (4.60, 4.06);
+\foreach \r/\c/\col in {
+  0/0/slLight, 0/1/amMid!65, 0/2/rfMid!65,
+  1/0/slLight, 1/1/slLight,  1/2/amMid!65,
+  2/0/amMid!65,2/1/rfMid!65, 2/2/rfDeep!75} {
+  \fill[\col, draw=slDeep, line width=0.45pt]
+    ({0.34 + \c*0.29}, {2.66 + \r*0.29}) rectangle ({0.63 + \c*0.29}, {2.95 + \r*0.29});
+}
+\fill[rfLight, draw=slDeep, line width=0.45pt]
+  (0.34, 3.53) -- (1.21, 3.53) -- (1.37, 3.69) -- (0.50, 3.69) -- cycle;
+\fill[slMid!55, draw=slDeep, line width=0.45pt]
+  (1.21, 2.66) -- (1.37, 2.82) -- (1.37, 3.69) -- (1.21, 3.53) -- cycle;
+\node[ttl, anchor=west] at (1.48, 3.76) {Extrema Index (\texttt{.rfqblk})};
+\node[sub, anchor=west] at (1.48, 3.40) {Exact $b^3$ bounds $[Q_{\min}, Q_{\max}]$};
+\node[sub, anchor=west] at (1.48, 3.04) {Prunes sign-definite blocks};
+\node[tinytag, anchor=west, text=rfDeep] at (1.48, 2.62) {\textbf{00} / \textbf{11}: zero-I/O skip or fill};
+
+% --- Card 1C: Bijective Residual X-Bundles (.rfres) ---
+\draw[card, draw=blDeep] (0.16, 0.34) rectangle (4.60, 2.10);
+\foreach \k in {0,1,2,3} {
+  \fill[blLight, draw=blDeep, line width=0.5pt]
+    ({0.32 + \k*0.25}, 1.36) rectangle ({0.55 + \k*0.25}, 1.72);
+}
+\foreach \p/\col in {0/blDeep!85, 1/blMid!80, 2/blMid!45, 3/blLight} {
+  \fill[\col, draw=blDeep, line width=0.4pt]
+    (0.32, {0.56 + \p*0.17}) rectangle (1.32, {0.70 + \p*0.17});
+}
+\node[ttl, anchor=west] at (1.44, 1.80) {Residual Bundles (\texttt{.rfres})};
+\node[sub, anchor=west] at (1.44, 1.44) {Total-order modular-ZigZag};
+\node[sub, anchor=west] at (1.44, 1.08) {4-tile byte-plane Zstd-3};
+\node[tinytag, anchor=west, text=blDeep] at (1.44, 0.66) {Full ($\forall\tau$) or Scoped ($\tau \ge \tau_{\min}$)};
+
+% ============================================================================
+% II. SWIMLANE 2: Feasibility & Micro-Calibrated Pure-Argmin Router
+% ============================================================================
+
+% --- Card 2A: Query & Container Input ---
+\draw[card, draw=slDeep] (5.10, 4.44) rectangle (8.56, 5.68);
+\node[ttl] at (6.83, 5.38) {Query \& Cgroup Cap};
+\node[sub] at (6.83, 5.02) {Stencil DAG, threshold $\tau$};
+\node[sub] at (6.83, 4.68) {Container limit $M_{\max}$};
+
+\draw[flow] (6.83, 4.44) -- (6.83, 4.08);
+
+% --- Card 2B: Feasibility & Calibrated Cost Model ---
+\draw[card, draw=rfDeep, line width=1.0pt] (5.10, 2.12) rectangle (8.56, 4.06);
+\node[ttl] at (6.83, 3.76) {Calibrated Cost Router};
+\fill[rfPale, draw=rfDeep!60, rounded corners=2pt, line width=0.5pt] (5.24, 3.08) rectangle (8.42, 3.50);
+\node[tinytag] at (6.83, 3.29) {Cgroup \& GPU RAM admission};
+\node[sub] at (6.83, 2.78) {$\sim$25\,ms I/O \& Z-strip probe};
+\node[tinytag, text=rfDeep] at (6.83, 2.40) {\textbf{Pure $\arg\min$ plan selection}};
+
+% --- Card 2C: Route Summary ---
+\draw[card, draw=slMid, dashed] (5.10, 0.34) rectangle (8.56, 1.86);
+\node[ttl] at (6.83, 1.58) {Selected Execution Path};
+\node[sub] at (6.83, 1.16) {Sparse indexed $\tau \rightarrow$ \textbf{Route A}};
+\node[sub] at (6.83, 0.72) {Dense / unseen $\rightarrow$ \textbf{B, C, GPU}};
+
+% Archive -> Router intake arrows
+\draw[flow] (4.60, 5.04) -- (5.10, 5.04);
+\draw[flow, draw=amDeep] (4.60, 3.20) -- (5.10, 3.20);
+
+% ============================================================================
+% III. SWIMLANE 3: Bounded Host Arena & Certified Stencil Execution
+% ============================================================================
+
+% --- Top Artery (2): Route A Selective Pruning & Dedup io_uring ---
+\draw[card, draw=rfDeep] (9.16, 4.06) rectangle (14.88, 5.68);
+\stepbadge{9.48}{5.38}{2}
+\node[ttl, anchor=west] at (9.78, 5.38) {Route A: Z-Strips \& 3-$Z$ Dedup \texttt{io\_uring}};
+
+% Mini block-state filter pills
+\fill[slLight, draw=slDeep, rounded corners=1.5pt] (9.34, 4.66) rectangle (10.08, 5.02);
+\node[tinytag] at (9.71, 4.84) {\textbf{00} Skip};
+\fill[rfLight, draw=rfDeep, rounded corners=1.5pt] (10.16, 4.66) rectangle (10.90, 5.02);
+\node[tinytag] at (10.53, 4.84) {\textbf{11} Fill};
+\fill[amLight, draw=amDeep, rounded corners=1.5pt] (10.98, 4.66) rectangle (11.86, 5.02);
+\node[tinytag] at (11.42, 4.84) {\textbf{01} Mixed};
+
+\draw[->, line width=0.8pt, draw=amDeep] (11.86, 4.84) -- (12.22, 4.84);
+
+% Visual 5-slot io_uring SQ/CQ queue conveyor
+\fill[blLight!55, draw=blDeep, rounded corners=2pt, line width=0.6pt] (12.22, 4.54) rectangle (14.70, 5.12);
+\foreach \q/\qcol in {0/blMid!75, 1/blMid!55, 2/amMid!60, 3/blMid!75, 4/rfMid!60} {
+  \fill[\qcol, draw=blDeep, line width=0.4pt]
+    ({12.35 + \q*0.45}, 4.64) rectangle ({12.73 + \q*0.45}, 5.02);
+}
+\node[sub] at (12.02, 4.28) {Parallel Z-strip decode + single-read 1-ring queue (\texttt{QD=64})};
+
+% --- Bottom-Left Card: 3-Slot Circular Ring (36A) ---
+\draw[card, draw=rfDeep] (9.16, 0.34) rectangle (13.10, 3.80);
+\node[ttl] at (11.13, 3.52) {Routes B/C: 3-Plane Ring};
+
+% Circular 3-slot ring visual centered at (11.13, 2.22)
+\begin{scope}[shift={(11.13, 2.22)}]
+  % Sector 1: Decode & Patch (98..206 deg)
+  \fill[amLight, draw=amDeep, line width=0.65pt]
+    (98:0.34) -- (98:0.94) arc (98:206:0.94) -- (206:0.34) arc (206:98:0.34) -- cycle;
+  % Sector 2: Active 3-Plane Window (-22..86 deg)
+  \fill[rfDeep!85, draw=rfDeep, line width=0.65pt]
+    (-22:0.34) -- (-22:0.94) arc (-22:86:0.94) -- (86:0.34) arc (86:-22:0.34) -- cycle;
+  % Sector 3: Evict & Recycle (218..326 deg)
+  \fill[slLight, draw=slDeep, line width=0.65pt]
+    (218:0.34) -- (218:0.94) arc (218:326:0.94) -- (326:0.34) arc (326:218:0.34) -- cycle;
+
+  \node[font=\rmfamily\bfseries\fontsize{5.4}{6.2}\selectfont, align=center, text=ink] at (152:0.65) {Decode\\[-1pt]\& Patch};
+  \node[font=\rmfamily\bfseries\fontsize{5.4}{6.2}\selectfont, align=center, text=white] at (32:0.64) {Active\\[-1pt]3-Plane};
+  \node[font=\rmfamily\bfseries\fontsize{5.4}{6.2}\selectfont, align=center, text=ink] at (272:0.65) {Evict \&\\[-1pt]Recycle};
+  \node[font=\rmfamily\bfseries\fontsize{6.3}{7.1}\selectfont, text=rfDeep] at (0,0) {$36A$};
+\end{scope}
+
+\fill[rfPale, draw=rfDeep!70, rounded corners=2pt, line width=0.55pt] (9.32, 0.50) rectangle (12.94, 1.16);
+\node[tinytag] at (11.13, 0.96) {4\,KiB \texttt{O\_DIRECT} ($z{-}1, z, z{+}1$)};
+\node[tinytag, text=rfDeep] at (11.13, 0.66) {+ Borrowed $12A$ tight-$u_x$ sub-ring};
+
+% --- Bottom-Right Card (3): Split-Lifetime Outward SignCert ---
+\draw[card, draw=rfDeep] (13.38, 0.34) rectangle (19.04, 3.80);
+\stepbadge{13.70}{3.50}{3}
+\node[ttl, anchor=west] at (14.00, 3.50) {Split-Lifetime Outward SignCert};
+
+% 4x4 L2 Tile Grid visual
+\foreach \tx in {0,1,2,3} {
+  \foreach \ty in {0,1,2,3} {
+    \fill[rfLight!75, draw=rfDeep, line width=0.4pt]
+      ({13.56 + \tx*0.23}, {2.08 + \ty*0.23}) rectangle ({13.79 + \tx*0.23}, {2.31 + \ty*0.23});
+  }
+}
+\node[tinytag, align=center] at (14.02, 1.74) {$64{\times}64$ L2\\[-1pt](144\,KiB)};
+
+% Pass 1 & Pass 2 clean sub-cards (1 level)
+\fill[rfPale, draw=rfDeep, rounded corners=2pt, line width=0.6pt] (14.66, 2.38) rectangle (18.90, 3.16);
+\node[tinytag, anchor=west] at (14.78, 2.92) {\textbf{Pass 1: Outward $[Q_{\mathrm{lo}}, Q_{\mathrm{hi}}]$ Bounds}};
+\node[sub, anchor=west] at (14.78, 2.58) {8-lane AVX-512 EVEX or 2-slot GPU HBM2};
+
+\fill[blLight!50, draw=blDeep, rounded corners=2pt, line width=0.6pt] (14.66, 1.48) rectangle (18.90, 2.24);
+\node[tinytag, anchor=west] at (14.78, 2.00) {\textbf{Pass 2: Decoupled 7-pt $\nabla^2 u_x$}};
+\node[sub, anchor=west] at (14.78, 1.67) {Zero register spills on borrowed $12A$ ring};
+
+% On-demand boundary refinement bar
+\fill[rdLight!70, draw=rdDeep, rounded corners=2pt, line width=0.6pt] (13.56, 0.50) rectangle (18.90, 1.28);
+\node[tinytag, text=rdDeep] at (16.23, 1.02) {\textbf{Boundary Stencils ($Q_{\mathrm{lo}} \le \tau < Q_{\mathrm{hi}}$):}};
+\node[sub] at (16.23, 0.69) {On-demand deduplicated \texttt{.rfres} X-bundle patch};
+
+% --- Top-Right Output Card (4): 3D Hierarchical Mask ---
+\draw[card, draw=rfDeep, line width=1.1pt] (15.18, 4.06) rectangle (19.04, 5.68);
+\stepbadge{15.50}{5.38}{4}
+\node[ttl, anchor=west] at (15.80, 5.38) {3D Hierarchical Mask};
+
+% 2-bit header tape -> miniature 4x4 voxel submask grid
+\fill[slLight, draw=slDeep, line width=0.5pt] (15.40, 4.70) rectangle (15.90, 5.02);
+\node[tinytag] at (15.65, 4.86) {\texttt{00}};
+\fill[rfDeep!85, draw=rfDeep, line width=0.5pt] (15.90, 4.70) rectangle (16.40, 5.02);
+\node[tinytag, text=white] at (16.15, 4.86) {\texttt{11}};
+\fill[amMid!75, draw=amDeep, line width=0.5pt] (16.40, 4.70) rectangle (16.90, 5.02);
+\node[tinytag] at (16.65, 4.86) {\texttt{01}};
+
+\draw[->, line width=0.75pt, draw=amDeep] (16.90, 4.86) -- (17.32, 4.86);
+
+\foreach \mx in {0,1,2,3} {
+  \foreach \my in {0,1,2,3} {
+    \pgfmathsetmacro{\biton}{mod(\mx+\my,2)==0 ? 1 : 0}
+    \ifnum\biton=1
+      \fill[rfDeep!80, draw=slDeep, line width=0.35pt]
+        ({17.36 + \mx*0.17}, {4.58 + \my*0.17}) rectangle ({17.53 + \mx*0.17}, {4.75 + \my*0.17});
+    \else
+      \fill[white, draw=slDeep, line width=0.35pt]
+        ({17.36 + \mx*0.17}, {4.58 + \my*0.17}) rectangle ({17.53 + \mx*0.17}, {4.75 + \my*0.17});
+    \fi
+  }
+}
+\node[tinytag, align=left, anchor=west] at (18.12, 4.90) {64\,B\\[-1pt]sub};
+\node[tinytag, text=rfDeep] at (17.09, 4.28) {\textbf{Reference-Exact ($\mathrm{FP} + \mathrm{FN} = 0$)}};
+
+% ============================================================================
+% Clean Orthogonal Dataflow Connectors (ZERO Crossing Over Text!)
+% ============================================================================
+% Router -> Route A (Top) & Routes B/C (Bottom)
+\draw[flow] (8.56, 3.46) -- (8.80, 3.46) -- (8.80, 5.00) -- (9.16, 5.00);
+\draw[flow] (8.56, 2.70) -- (9.16, 2.70);
+
+% Ring (36A) -> SignCert (3)
+\draw[flow] (13.10, 2.40) -- (13.38, 2.40);
+
+% Route A -> Output (4) & SignCert (3) -> Output (4)
+\draw[flow] (14.88, 4.86) -- (15.18, 4.86);
+\draw[flow] (17.09, 3.80) -- (17.09, 4.06);
+
+% Clean bottom + inter-swimlane channel for .rfres X-bundles (NO text crossings!)
+\draw[auxflow] (4.60, 0.50) -- (4.84, 0.50) -- (4.84, 0.16) -- (16.19, 0.16) -- (16.19, 0.50);
+\draw[auxflow] (9.02, 0.16) -- (9.02, 4.56) -- (9.16, 4.56);
+
+\end{tikzpicture}
+\end{document}

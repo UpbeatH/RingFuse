@@ -163,14 +163,18 @@ mpl.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
     "svg.fonttype": "none",
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Linux Biolinum O", "DejaVu Sans"],
-    "mathtext.fontset": "stixsans",
-    "font.size": 7.3,
-    "axes.labelsize": 7.1,
-    "xtick.labelsize": 6.4,
-    "ytick.labelsize": 6.4,
-    "legend.fontsize": 5.8,
+    "font.family": "serif",
+    "font.serif": ["Linux Libertine O", "DejaVu Serif"],
+    "mathtext.fontset": "custom",
+    "mathtext.rm": "Linux Libertine O",
+    "mathtext.it": "Linux Libertine O:italic",
+    "mathtext.bf": "Linux Libertine O:bold",
+    "mathtext.cal": "Linux Libertine O:italic",
+    "font.size": 7.6,
+    "axes.labelsize": 7.4,
+    "xtick.labelsize": 6.7,
+    "ytick.labelsize": 6.7,
+    "legend.fontsize": 6.1,
     "axes.linewidth": 0.70,
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -347,10 +351,10 @@ def load_sealed_metrics(mode: str = "auto") -> dict:
 # FIGURE 1: Empirical Motivation on True-3D Multi-GiB Fields (3.35 x 2.82 in)
 # ==============================================================================
 def build_fig1_motivation(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.84))
-    ax_a = fig.add_axes([0.135, 0.605, 0.355, 0.315])
-    ax_b = fig.add_axes([0.625, 0.605, 0.350, 0.315])
-    ax_c = fig.add_axes([0.135, 0.160, 0.840, 0.270])
+    fig = plt.figure(figsize=(3.35, 3.00))
+    ax_a = fig.add_axes([0.145, 0.605, 0.345, 0.310])
+    ax_b = fig.add_axes([0.630, 0.605, 0.345, 0.310])
+    ax_c = fig.add_axes([0.145, 0.160, 0.830, 0.268])
 
     # ---- (a) Same-Dataset (Nyx 512^3, 1% Sel.) 3-Tier Error-Bound Flip Sweep ----
     eb = data["eb_sweep"]
@@ -368,19 +372,19 @@ def build_fig1_motivation(data: dict) -> None:
     ax_a.set_ylim(0.3, 3800.0)
     ax_a.set_yticks([1, 10, 100, 1000])
     ax_a.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{int(y)}%"))
-    ax_a.set_ylabel("Flips / True Hits", labelpad=1.5, fontsize=6.6)
+    ax_a.set_ylabel("Flips / True Hits", labelpad=1.5, fontsize=7.2)
     ax_a.set_xticks(xa)
-    ax_a.set_xticklabels(methods, fontsize=6.0)
+    ax_a.set_xticklabels(methods, fontsize=6.5)
     ax_a.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_a.set_axisbelow(True)
-    ax_a.text(1.92, 1300.0, "RingFuse: 0%", ha="center", va="center", fontsize=5.2,
+    ax_a.text(1.88, 1300.0, "RingFuse: 0%", ha="center", va="center", fontsize=5.8,
               color=C_RF_DARK, fontweight="bold",
               bbox=dict(boxstyle="round,pad=0.11", facecolor=C_RF_SOFT, edgecolor=C_RF, linewidth=0.45))
-    ax_a.legend(loc="upper left", bbox_to_anchor=(-0.08, 1.26), ncol=3, frameon=True,
-                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1, handlelength=0.75,
+    ax_a.legend(loc="upper left", bbox_to_anchor=(-0.10, 1.27), ncol=3, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, handlelength=0.75,
                 handletextpad=0.20, columnspacing=0.32, borderpad=0.10)
     ax_a.text(0.5, -0.28, "(a) Nyx 1% Flips vs. EB", transform=ax_a.transAxes,
-              ha="center", va="top", fontsize=6.6, color=INK)
+              ha="center", va="top", fontsize=7.2, color=INK)
 
     # ---- (b) Two-Tier Read Volume Relative to Lossless FPcompress Scan (5% Sel.) ----
     cal_nyx = data["cal5"]["Nyx"]
@@ -395,22 +399,22 @@ def build_fig1_motivation(data: dict) -> None:
     ax_b.plot(slots, rk_tot, marker="o", markersize=3.2, linewidth=1.05, color=C_AMBER_DARK, label="Runko Tot.")
     ax_b.plot(slots, rk_base, marker="^", markersize=2.7, linewidth=0.85, linestyle=":", color=C_SLATE_DARK, label="Runko Base")
     ax_b.scatter([1, 3], [nyx_tot[0], rk_tot[2]], s=22, facecolors="none", edgecolors=C_RF_DARK, linewidths=0.95, zorder=5)
-    ax_b.text(3.0, 0.56, "0.67x min", ha="center", va="top", fontsize=5.3, color=C_AMBER_DARK, fontweight="bold")
-    ax_b.text(1.65, 1.03, "1.0x FPc scan", ha="left", va="bottom", fontsize=5.1, color=C_BLUE_DARK)
+    ax_b.text(3.0, 0.56, "0.67x min", ha="center", va="top", fontsize=5.8, color=C_AMBER_DARK, fontweight="bold")
+    ax_b.text(1.55, 1.03, "1.0x FPc scan", ha="left", va="bottom", fontsize=5.7, color=C_BLUE_DARK)
     ax_b.set_xlim(0.7, 5.3)
     ax_b.set_ylim(0.0, 1.34)
     ax_b.set_xticks([1, 2, 3, 4, 5])
-    ax_b.set_xticklabels(["T1", "T2", "T3", "T4", "T5"], fontsize=5.9)
+    ax_b.set_xticklabels(["T1", "T2", "T3", "T4", "T5"], fontsize=6.5)
     ax_b.set_yticks([0.0, 0.5, 1.0])
     ax_b.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{y:g}x"))
-    ax_b.set_ylabel("Read / Full Scan", labelpad=1.5, fontsize=6.6)
+    ax_b.set_ylabel("Read / Full Scan", labelpad=1.5, fontsize=7.2)
     ax_b.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_b.set_axisbelow(True)
-    ax_b.legend(loc="upper left", bbox_to_anchor=(-0.08, 1.26), ncol=2, frameon=True,
-                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1, handlelength=0.85,
-                handletextpad=0.20, columnspacing=0.35, borderpad=0.10)
+    ax_b.legend(loc="upper left", bbox_to_anchor=(-0.10, 1.27), ncol=2, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.7, handlelength=0.80,
+                handletextpad=0.20, columnspacing=0.32, borderpad=0.10)
     ax_b.text(0.5, -0.28, "(b) Two-Tier Read Bytes (5%)", transform=ax_b.transAxes,
-              ha="center", va="top", fontsize=6.6, color=INK)
+              ha="center", va="top", fontsize=7.2, color=INK)
 
     # ---- (c) Controlled Certificate Ablation (24 B CompRange vs 72 B GradCert, 20-Way Equal I/O) ----
     p8 = data["p8"]
@@ -434,19 +438,19 @@ def build_fig1_motivation(data: dict) -> None:
     ax_c.bar(xc + bw_c / 2, gr_vals, width=bw_c, color=C_RF, edgecolor=INK, linewidth=0.58, label="72 B RF-GradCert")
     ann_gr = ["320M", "844M", "225ms", "474ms"]
     for i, (gv, txt) in enumerate(zip(gr_vals, ann_gr)):
-        ax_c.text(xc[i] + bw_c / 2, gv + 0.04, txt, ha="center", va="bottom", fontsize=5.4, color=C_RF_DARK, fontweight="bold")
+        ax_c.text(xc[i] + bw_c / 2, gv + 0.04, txt, ha="center", va="bottom", fontsize=5.9, color=C_RF_DARK, fontweight="bold")
     ax_c.set_ylim(0.0, 1.28)
     ax_c.set_yticks([0.0, 0.5, 1.0])
     ax_c.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{y:g}x"))
-    ax_c.set_ylabel("Ratio vs. 24 B", labelpad=2.0, fontsize=6.6)
+    ax_c.set_ylabel("Ratio vs. 24 B", labelpad=2.0, fontsize=7.2)
     ax_c.set_xticks(xc)
-    ax_c.set_xticklabels(cats, fontsize=5.7)
+    ax_c.set_xticklabels(cats, fontsize=6.3)
     ax_c.axvline(1.5, color=BORDER_PHYS, linestyle=":", linewidth=0.75)
     ax_c.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_c.set_axisbelow(True)
     ax_c.legend(loc="upper right", ncol=2, frameon=True, facecolor="white", edgecolor=BORDER_NEUT,
-                fontsize=5.4, handlelength=0.85, handletextpad=0.22, columnspacing=0.45, borderpad=0.11)
-    fig.text(0.54, 0.008, "(c) Controlled Certificate Ablation on Unseen 1% Strain (Same 20-Core Reader)", ha="center", va="bottom", fontsize=6.5, color=INK)
+                fontsize=6.0, handlelength=0.85, handletextpad=0.22, columnspacing=0.45, borderpad=0.11)
+    fig.text(0.50, 0.008, "(c) Certificate Ablation on Undeclared 1% Strain (Same 20-Core Reader)", ha="center", va="bottom", fontsize=6.6, color=INK)
 
     out_pdf = FIG_DIR / "mot_rp3_empirical_motivation.pdf"
     fig.savefig(out_pdf)
@@ -458,8 +462,8 @@ def build_fig1_motivation(data: dict) -> None:
 # FIGURE 3: SignCert Outward Interval Mechanism Schematic (3.35 x 1.84 in)
 # ==============================================================================
 def build_fig3_signcert_mech() -> None:
-    fig = plt.figure(figsize=(3.35, 1.84))
-    ax1 = fig.add_axes([0.145, 0.215, 0.830, 0.590])
+    fig = plt.figure(figsize=(3.35, 1.98))
+    ax1 = fig.add_axes([0.150, 0.215, 0.825, 0.580])
 
     x = np.linspace(0, 4.0, 480)
     q_ref = 0.86 * np.tanh(1.42 * (x - 2.0))
@@ -477,24 +481,24 @@ def build_fig3_signcert_mech() -> None:
     for x0, x1, lbl, fcol, tcol, ypos in block_bounds:
         ax1.add_patch(patches.Rectangle((x0, -1.18), x1 - x0, 2.80, linewidth=0.65,
                                         edgecolor=BORDER_NEUT, facecolor=fcol, zorder=0))
-        ax1.text(0.5 * (x0 + x1), ypos, lbl, ha="center", va="center", fontsize=5.9, color=tcol, fontweight="bold")
+        ax1.text(0.5 * (x0 + x1), ypos, lbl, ha="center", va="center", fontsize=6.4, color=tcol, fontweight="bold")
 
     ax1.axhline(0.0, color=INK, linewidth=0.80, zorder=2)
     ax1.fill_between(x, q_lo, q_hi, color=C_CORAL, alpha=0.16, zorder=2, label="Outward $[Q_{\\mathrm{lo}}, Q_{\\mathrm{hi}}]$")
     amb_mask = (q_lo <= 0.0) & (0.0 <= q_hi)
     ax1.fill_between(x, -0.24, 0.24, where=amb_mask, color="none", edgecolor=C_CORAL_DARK,
                      hatch="//", linewidth=0.75, zorder=3, label="Exact Refine Band")
-    ax1.plot(x, q_ref, color=C_RF_DARK, linewidth=1.25, zorder=4, label="Exact $\\mathrm{fl}_{64}(\\mathcal{O}) - \\tau$")
+    ax1.plot(x, q_ref, color=C_RF_DARK, linewidth=1.25, zorder=4, label="Exact $\\mathrm{fl}_{64}(O) - \\tau$")
     ax1.plot(x, q_hat, color=C_BLUE_DARK, linestyle="--", linewidth=0.85, zorder=4, label="Approx. Base / FP32")
 
     ax1.set_xlim(0.0, 4.0)
     ax1.set_ylim(-1.18, 1.62)
     ax1.set_xticks([0.5, 1.5, 2.5, 3.5])
-    ax1.set_xticklabels(["Block $B_0$", "Block $B_1$", "Block $B_2$", "Block $B_3$"], fontsize=6.2)
+    ax1.set_xticklabels(["Block $B_0$", "Block $B_1$", "Block $B_2$", "Block $B_3$"], fontsize=6.7)
     ax1.set_yticks([-1.0, 0.0, 1.0])
-    ax1.set_ylabel("Shifted Value $\\mathcal{O}(s) - \\tau$", labelpad=1.5, fontsize=6.8)
-    ax1.legend(loc="upper left", bbox_to_anchor=(-0.03, 1.31), ncol=2, frameon=True,
-               facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.6, handlelength=1.1,
+    ax1.set_ylabel("Shifted Value $O(s) - \\tau$", labelpad=1.5, fontsize=7.3)
+    ax1.legend(loc="upper left", bbox_to_anchor=(-0.03, 1.33), ncol=2, frameon=True,
+               facecolor="white", edgecolor=BORDER_NEUT, fontsize=6.1, handlelength=1.1,
                handletextpad=0.3, columnspacing=0.6, borderpad=0.14)
 
     out_pdf = FIG_DIR / "rp3_signcert_motivation_and_cliff.pdf"
@@ -507,9 +511,9 @@ def build_fig3_signcert_mech() -> None:
 # FIGURE 4: Known-Operator Selectivity Curves (v183 Equal-I/O, 0.1%..25%)
 # ==============================================================================
 def build_fig4_known_selectivity(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.54))
-    ax_a = fig.add_axes([0.140, 0.215, 0.360, 0.600])
-    ax_b = fig.add_axes([0.620, 0.215, 0.360, 0.600])
+    fig = plt.figure(figsize=(3.35, 2.66))
+    ax_a = fig.add_axes([0.145, 0.220, 0.355, 0.585])
+    ax_b = fig.add_axes([0.620, 0.220, 0.355, 0.585])
 
     p8 = data["p8"]
     rates = [0.1, 1, 5, 10, 25]
@@ -542,18 +546,18 @@ def build_fig4_known_selectivity(data: dict) -> None:
         ax.set_yticks([50, 100, 200, 500, 1000, 2000])
         ax.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{int(y)}"))
         ax.set_xticks(x)
-        ax.set_xticklabels(["0.1", "1", "5", "10", "25"], fontsize=5.9)
-        ax.set_xlabel("Nominal Selectivity (%)", labelpad=1.5, fontsize=6.3)
+        ax.set_xticklabels(["0.1", "1", "5", "10", "25"], fontsize=6.5)
+        ax.set_xlabel("Nominal Selectivity (%)", labelpad=1.5, fontsize=6.9)
         ax.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
         ax.set_axisbelow(True)
-        ax.text(0.5, -0.25, cap_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
+        ax.text(0.5, -0.26, cap_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=7.1, color=INK)
 
     ax_b.set_yticklabels([])
-    ax_a.set_ylabel("Cold End-to-End Time (ms)", labelpad=1.5, fontsize=6.7)
+    ax_a.set_ylabel("Cold End-to-End Time (ms)", labelpad=1.5, fontsize=7.2)
     handles, labels = ax_a.get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.52, 0.995), ncol=3,
-               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.25,
-               handlelength=1.05, handletextpad=0.24, columnspacing=0.42, borderpad=0.13)
+               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.85,
+               handlelength=1.00, handletextpad=0.22, columnspacing=0.38, borderpad=0.13)
 
     out_pdf = FIG_DIR / "fig_rp3_known_selectivity.pdf"
     fig.savefig(out_pdf)
@@ -565,9 +569,9 @@ def build_fig4_known_selectivity(data: dict) -> None:
 # FIGURE 5: Post-Seal Unseen Operators (v183 Equal-I/O) & 16^3 Certificate Audit
 # ==============================================================================
 def build_fig5_unseen_and_m0(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 3.06))
-    ax_a = fig.add_axes([0.135, 0.630, 0.840, 0.260])
-    ax_b = fig.add_axes([0.135, 0.145, 0.840, 0.255])
+    fig = plt.figure(figsize=(3.35, 3.22))
+    ax_a = fig.add_axes([0.140, 0.625, 0.835, 0.255])
+    ax_b = fig.add_axes([0.140, 0.145, 0.835, 0.250])
 
     p8 = data["p8"]
     # ---- (a) Post-Seal Unseen Operators at 1% Selectivity (Equal 20-Way I/O) ----
@@ -595,17 +599,17 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
 
     ax_a.set_ylim(0.0, 1.38)
     ax_a.set_yticks([0.0, 0.4, 0.8, 1.2])
-    ax_a.set_ylabel("Cold Time (s)", labelpad=1.5, fontsize=6.6)
+    ax_a.set_ylabel("Cold Time (s)", labelpad=1.5, fontsize=7.2)
     ax_a.set_xticks(xg)
-    ax_a.set_xticklabels([g[3] for g in groups], fontsize=5.6)
+    ax_a.set_xticklabels([g[3] for g in groups], fontsize=6.2)
     ax_a.axvline(2.5, color=BORDER_PHYS, linestyle=":", linewidth=0.75)
     ax_a.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_a.set_axisbelow(True)
-    ax_a.legend(loc="upper center", bbox_to_anchor=(0.48, 1.36), ncol=3, frameon=True,
-                facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.95, handlelength=0.80,
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.48, 1.38), ncol=3, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.6, handlelength=0.80,
                 handletextpad=0.20, columnspacing=0.35, borderpad=0.11)
-    ax_a.text(0.5, -0.36, "(a) Undeclared Derivatives at 1% Selectivity (Equal 20-Core I/O)", transform=ax_a.transAxes,
-              ha="center", va="top", fontsize=6.4, color=INK)
+    ax_a.text(0.5, -0.37, "(a) Undeclared Derivatives at 1% Selectivity (Equal 20-Core I/O)", transform=ax_a.transAxes,
+              ha="center", va="top", fontsize=7.0, color=INK)
 
     # ---- (b) Certificate Byte Budget on RingFuse's 16^3 Blocks (120 Pairs/Field) ----
     m0 = data["m0_16"]
@@ -617,18 +621,18 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
     rk_ret = [m0["Runko"][b]["retained_pct"] for b in cert_bytes]
     ax_b.bar(xb - bw_b / 2, nyx_ret, width=bw_b, color=C_RF, edgecolor=INK, linewidth=0.55, label="Nyx 16\u00b3 (120 pairs)")
     ax_b.bar(xb + bw_b / 2, rk_ret, width=bw_b, color=C_BLUE_BAR, edgecolor=C_BLUE_DARK, linewidth=0.55, hatch="//", label="Runko 16\u00b3 (120 pairs)")
-    ax_b.text(0.0, 3.0, "0.0%", ha="center", va="bottom", fontsize=5.4, color=C_CORAL_DARK, fontweight="bold")
+    ax_b.text(0.0, 3.0, "0.0%", ha="center", va="bottom", fontsize=6.0, color=C_CORAL_DARK, fontweight="bold")
     ax_b.set_ylim(0.0, 95.0)
     ax_b.set_yticks([0, 25, 50, 75])
-    ax_b.set_ylabel("Ideal Pruning (%)", labelpad=1.5, fontsize=6.6)
+    ax_b.set_ylabel("Ideal Pruning (%)", labelpad=1.5, fontsize=7.2)
     ax_b.set_xticks(xb)
-    ax_b.set_xticklabels(cert_lbls, fontsize=5.6)
+    ax_b.set_xticklabels(cert_lbls, fontsize=6.2)
     ax_b.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_b.set_axisbelow(True)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, 1.24), ncol=2, frameon=True,
-                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1, handlelength=0.85,
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, 1.25), ncol=2, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, handlelength=0.85,
                 handletextpad=0.22, columnspacing=0.50, borderpad=0.11)
-    fig.text(0.54, 0.008, "(b) 16\u00b3-Block Certificate Granularity vs. Retained Ideal Pruning", ha="center", va="bottom", fontsize=6.5, color=INK)
+    fig.text(0.51, 0.008, "(b) 16\u00b3-Block Certificate Granularity vs. Retained Ideal Pruning", ha="center", va="bottom", fontsize=6.8, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_unseen_and_dualzone.pdf"
     fig.savefig(out_pdf)
@@ -640,9 +644,9 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
 # FIGURE 6: 64 MiB Equal-I/O Out-of-Core Resilience & NFSv4.2 Crossover
 # ==============================================================================
 def build_fig6_extreme_ooc_nfs(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.58))
-    ax_a = fig.add_axes([0.135, 0.235, 0.375, 0.575])
-    ax_b = fig.add_axes([0.625, 0.235, 0.350, 0.575])
+    fig = plt.figure(figsize=(3.35, 2.72))
+    ax_a = fig.add_axes([0.145, 0.240, 0.365, 0.565])
+    ax_b = fig.add_axes([0.625, 0.240, 0.350, 0.565])
 
     p8 = data["p8"]
     p4 = data["p4"]
@@ -662,12 +666,12 @@ def build_fig6_extreme_ooc_nfs(data: dict) -> None:
         ax_a.bar(xr + offs, vals, width=bw, color=col, edgecolor=INK, linewidth=0.45, hatch=ht, label=lbl)
     ax_a.set_yscale("log")
     ax_a.set_ylim(85.0, 1800.0)
-    ax_a.set_ylabel("Cold Time (ms)", labelpad=1.5, fontsize=6.6)
+    ax_a.set_ylabel("Cold Time (ms)", labelpad=1.5, fontsize=7.2)
     ax_a.set_xticks(xr)
-    ax_a.set_xticklabels(regimes, fontsize=5.4)
+    ax_a.set_xticklabels(regimes, fontsize=6.0)
     ax_a.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_a.set_axisbelow(True)
-    ax_a.text(0.5, -0.29, "(a) 64 MiB Cap (Equal I/O)", transform=ax_a.transAxes, ha="center", va="top", fontsize=6.4, color=INK)
+    ax_a.text(0.5, -0.30, "(a) 64 MiB Cap (Equal I/O)", transform=ax_a.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     # ---- (b) Cold-Client 1 GbE NFSv4.2 Selectivity Crossover (Nyx & Runko, 1%..10%) ----
     nfs_rates = [1, 5, 10]
@@ -682,20 +686,20 @@ def build_fig6_extreme_ooc_nfs(data: dict) -> None:
               marker="o", markersize=2.9, linestyle="--", linewidth=1.00, color=C_RF_MID, label="Nyx RF-Expr")
     ax_b.set_ylim(0.0, 26.5)
     ax_b.set_xlim(-0.18, 2.18)
-    ax_b.set_ylabel("1 GbE NFS Time (s)", labelpad=1.5, fontsize=6.6)
+    ax_b.set_ylabel("1 GbE NFS Time (s)", labelpad=1.5, fontsize=7.2)
     ax_b.set_xticks(xn)
-    ax_b.set_xticklabels(["1%", "5%", "10%"], fontsize=5.9)
-    ax_b.set_xlabel("Target Selectivity", labelpad=1.5, fontsize=6.3)
+    ax_b.set_xticklabels(["1%", "5%", "10%"], fontsize=6.5)
+    ax_b.set_xlabel("Target Selectivity", labelpad=1.5, fontsize=6.9)
     ax_b.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_b.set_axisbelow(True)
-    ax_b.text(0.5, -0.29, "(b) 1 GbE NFSv4.2 Crossover", transform=ax_b.transAxes, ha="center", va="top", fontsize=6.4, color=INK)
+    ax_b.text(0.5, -0.30, "(b) 1 GbE NFSv4.2 Crossover", transform=ax_b.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     h1, l1 = ax_a.get_legend_handles_labels()
     fig.legend(h1, l1, loc="upper center", bbox_to_anchor=(0.52, 0.995),
-               ncol=3, frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.95,
-               handlelength=0.90, handletextpad=0.22, columnspacing=0.38, borderpad=0.11)
+               ncol=3, frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.6,
+               handlelength=0.88, handletextpad=0.22, columnspacing=0.36, borderpad=0.11)
     ax_b.legend(loc="lower right", bbox_to_anchor=(1.02, 0.01), frameon=True, facecolor="white",
-                edgecolor=BORDER_NEUT, fontsize=4.4, handlelength=0.80, handletextpad=0.18, borderpad=0.10)
+                edgecolor=BORDER_NEUT, fontsize=5.2, handlelength=0.80, handletextpad=0.18, borderpad=0.10)
 
     out_pdf = FIG_DIR / "fig_rp3_extreme_ooc_nfs.pdf"
     fig.savefig(out_pdf)
@@ -707,9 +711,9 @@ def build_fig6_extreme_ooc_nfs(data: dict) -> None:
 # FIGURE 7: Compiled Official Upstream Repositories Comparison (Archive vs Latency)
 # ==============================================================================
 def build_fig7_official_sota(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.58))
-    ax_a = fig.add_axes([0.135, 0.220, 0.365, 0.600])
-    ax_b = fig.add_axes([0.615, 0.220, 0.365, 0.600])
+    fig = plt.figure(figsize=(3.35, 2.74))
+    ax_a = fig.add_axes([0.145, 0.225, 0.360, 0.590])
+    ax_b = fig.add_axes([0.618, 0.225, 0.362, 0.590])
 
     p8 = data["p8"]
     p4 = data["p4"]
@@ -722,11 +726,11 @@ def build_fig7_official_sota(data: dict) -> None:
             "RF-Expr": (2.22, 185.0, "left"),
             "RF-Grad": (2.22, 275.0, "left"),
             "RawDirect": (2.18, 415.0, "left"),
-            "FPc": (0.86, 610.0, "right"),
-            "Eureka†": (0.88, 1080.0, "right"),
-            "Blosc2": (1.42, 2450.0, "left"),
-            "HSZ*": (0.28, 2250.0, "left"),
-            "QPET*": (0.18, 3900.0, "left"),
+            "FPc": (0.82, 610.0, "right"),
+            "Eureka†": (1.36, 1280.0, "left"),
+            "Blosc2": (1.42, 2550.0, "left"),
+            "HSZ*": (0.34, 2250.0, "left"),
+            "QPET*": (0.26, 4100.0, "left"),
             "RF-2Tier": (0.95, 8900.0, "center"),
             "TileDB": (1.48, 7200.0, "left"),
             "PMGARD-HB*": (2.60, 29500.0, "right"),
@@ -738,10 +742,10 @@ def build_fig7_official_sota(data: dict) -> None:
             "RF-Grad": (3.65, 420.0, "left"),
             "RawDirect": (3.55, 655.0, "left"),
             "FPc": (1.55, 880.0, "right"),
-            "Eureka†": (1.40, 2250.0, "right"),
+            "Eureka†": (2.55, 2150.0, "left"),
             "Blosc2": (2.48, 4550.0, "left"),
-            "HSZ*": (0.52, 4150.0, "left"),
-            "QPET*": (0.36, 6900.0, "left"),
+            "HSZ*": (0.62, 4150.0, "left"),
+            "QPET*": (0.48, 7100.0, "left"),
             "RF-2Tier": (2.32, 8100.0, "left"),
             "TileDB": (2.68, 15200.0, "left"),
             "PMGARD-HB*": (5.25, 52000.0, "right"),
@@ -771,7 +775,7 @@ def build_fig7_official_sota(data: dict) -> None:
                 lbl,
                 xy=(gx, gy),
                 xytext=(tx, ty),
-                fontsize=4.65,
+                fontsize=5.35,
                 ha=ha,
                 va="center",
                 color=col,
@@ -788,7 +792,7 @@ def build_fig7_official_sota(data: dict) -> None:
             "Eureka†",
             xy=(eu_x, eu_y),
             xytext=(etx, ety),
-            fontsize=4.65,
+            fontsize=5.35,
             ha=eha,
             va="center",
             color=C_AMBER_DARK,
@@ -813,7 +817,7 @@ def build_fig7_official_sota(data: dict) -> None:
                 lbl,
                 xy=(gx, gy),
                 xytext=(tx, ty),
-                fontsize=4.65,
+                fontsize=5.35,
                 ha=ha,
                 va="center",
                 color=C_CORAL_DARK,
@@ -822,20 +826,20 @@ def build_fig7_official_sota(data: dict) -> None:
 
         ax.set_yscale("log")
         ax.set_ylim(75.0, 140000.0)
-        ax.set_xlim(-0.35, 4.75 if dom == "Nyx" else 9.05)
-        ax.set_xlabel("Archive Footprint (GiB)", labelpad=1.5, fontsize=6.4)
+        ax.set_xlim(-0.42, 4.90 if dom == "Nyx" else 9.25)
+        ax.set_xlabel("Archive Footprint (GiB)", labelpad=1.5, fontsize=6.9)
         ax.grid(True, linestyle=":", color=BORDER_NEUT, alpha=0.80)
         ax.set_axisbelow(True)
-        ax.text(0.5, -0.26, panel_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
+        ax.text(0.5, -0.27, panel_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=7.1, color=INK)
 
-    ax_a.set_ylabel("Cold Query Time (ms)", labelpad=1.5, fontsize=6.8)
+    ax_a.set_ylabel("Cold Query Time (ms)", labelpad=1.5, fontsize=7.2)
     h_rf = plt.Line2D([0], [0], marker="o", linestyle="None", markerfacecolor=C_RF_DARK, markeredgecolor=INK, markersize=4.4, label="RingFuse Exact")
     h_ex = plt.Line2D([0], [0], marker="D", linestyle="None", markerfacecolor=C_BLUE_DARK, markeredgecolor=INK, markersize=4.1, label="Baseline Exact")
     h_eu = plt.Line2D([0], [0], marker="h", linestyle="None", markerfacecolor="white", markeredgecolor=C_AMBER_DARK, markeredgewidth=0.85, markersize=4.4, label="†Unverified Wrapper")
     h_ap = plt.Line2D([0], [0], marker="X", linestyle="None", markerfacecolor=C_CORAL_TINT, markeredgecolor=C_CORAL_DARK, markersize=4.4, label="*Lossy / Prog.")
     fig.legend(handles=[h_rf, h_ex, h_eu, h_ap], loc="upper center", bbox_to_anchor=(0.50, 0.995), ncol=4,
-               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.85,
-               handletextpad=0.18, columnspacing=0.32, borderpad=0.12)
+               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.55,
+               handletextpad=0.18, columnspacing=0.30, borderpad=0.12)
 
     out_pdf = FIG_DIR / "fig_rp3_official_sota.pdf"
     fig.savefig(out_pdf)
@@ -847,9 +851,9 @@ def build_fig7_official_sota(data: dict) -> None:
 # FIGURE 8: Coupled 3-Integral Drift & Ring/Thread Microbenchmarks
 # ==============================================================================
 def build_fig8_coupled_and_mech(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.38))
-    ax_a = fig.add_axes([0.145, 0.240, 0.355, 0.665])
-    ax_b = fig.add_axes([0.625, 0.240, 0.350, 0.665])
+    fig = plt.figure(figsize=(3.35, 2.50))
+    ax_a = fig.add_axes([0.150, 0.245, 0.350, 0.660])
+    ax_b = fig.add_axes([0.625, 0.245, 0.350, 0.660])
 
     p5 = data["p5"]
     cats = ["Nyx\nZFP-Col", "Nyx\nPFPL-Col", "Runko\nZFP-Col", "Runko\nPFPL-Col"]
@@ -867,19 +871,19 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     ax_a.bar(xa, max_err_pct, width=0.48, color=cols, edgecolor=ecols, linewidth=0.60, zorder=3)
     for i, v in enumerate(max_err_pct):
         if v > 0.1:
-            ax_a.text(i, v * 1.18, f"{v:.2f}%", ha="center", va="bottom", fontsize=5.0, color=C_CORAL_DARK, fontweight="bold")
-    ax_a.text(1.0, 2.0e-3, "RF-2Tier & FPc:\n0% exact drift", ha="center", va="center", fontsize=4.9,
+            ax_a.text(i, v * 1.18, f"{v:.2f}%", ha="center", va="bottom", fontsize=5.8, color=C_CORAL_DARK, fontweight="bold")
+    ax_a.text(1.0, 2.0e-3, "RF-2Tier & FPc:\n0% exact drift", ha="center", va="center", fontsize=5.6,
               color=C_RF_DARK, fontweight="bold",
               bbox=dict(boxstyle="round,pad=0.12", facecolor=C_RF_SOFT, edgecolor=C_RF, linewidth=0.45))
     ax_a.set_yscale("log")
     ax_a.set_ylim(5e-7, 6.8)
-    ax_a.set_ylabel("Max Integral Error (%)", labelpad=1.5, fontsize=6.7)
+    ax_a.set_ylabel("Max Integral Error (%)", labelpad=1.5, fontsize=7.2)
     ax_a.set_xticks(xa)
-    ax_a.set_xticklabels(cats, fontsize=5.2)
+    ax_a.set_xticklabels(cats, fontsize=5.9)
     ax_a.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_a.set_axisbelow(True)
-    ax_a.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1, borderpad=0.12)
-    ax_a.text(0.5, -0.28, "(a) Coupled Integral Drift", transform=ax_a.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
+    ax_a.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, borderpad=0.12)
+    ax_a.text(0.5, -0.29, "(a) Coupled Integral Drift", transform=ax_a.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     threads = [1, 2, 4, 8, 16, 32]
     xt = np.arange(len(threads))
@@ -887,16 +891,16 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     flat_s = [p5[f"Runko|paired|mask|Flat|1|256|{t}"]["ms"] / 1000.0 for t in threads]
     ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat Output")
     ax_b.plot(xt, hier_s, marker="o", markersize=3.3, linestyle="-", linewidth=1.15, color=C_RF_DARK, label="Hier 2-Bit")
-    ax_b.text(3.65, 13.8, "1T→32T: 1.86x", ha="center", va="bottom", fontsize=4.85, color=INK_MID)
+    ax_b.text(3.55, 13.8, "1T→32T: 1.86x", ha="center", va="bottom", fontsize=5.7, color=INK_MID)
     ax_b.set_ylim(8.0, 20.2)
-    ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=6.7)
+    ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=7.2)
     ax_b.set_xticks(xt)
-    ax_b.set_xticklabels(["1", "2", "4", "8", "16", "32"], fontsize=5.9)
-    ax_b.set_xlabel("CPU Threads (Runko 1%)", labelpad=1.5, fontsize=6.3)
+    ax_b.set_xticklabels(["1", "2", "4", "8", "16", "32"], fontsize=6.5)
+    ax_b.set_xlabel("CPU Threads (Runko 1%)", labelpad=1.5, fontsize=6.9)
     ax_b.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_b.set_axisbelow(True)
-    ax_b.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.2, borderpad=0.12)
-    ax_b.text(0.5, -0.28, "(b) EVEX SignCert Scaling", transform=ax_b.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
+    ax_b.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, borderpad=0.12)
+    ax_b.text(0.5, -0.29, "(b) EVEX SignCert Scaling", transform=ax_b.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_coupled_and_mechanisms.pdf"
     fig.savefig(out_pdf)
