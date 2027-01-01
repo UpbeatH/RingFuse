@@ -744,8 +744,8 @@ def build_fig7_official_sota(data: dict) -> None:
             "Blosc2": (1.42, 2550.0, "left"),
             "HSZ*": (0.34, 2250.0, "left"),
             "QPET*": (0.26, 4100.0, "left"),
-            "RF-2Tier": (0.95, 8900.0, "center"),
-            "TileDB": (1.48, 7200.0, "left"),
+            "RF-2Tier": (0.72, 11500.0, "center"),
+            "TileDB": (1.56, 6800.0, "left"),
             "PMGARD-HB*": (2.60, 29500.0, "right"),
             "QPro*": (4.05, 28500.0, "right"),
         },
@@ -864,9 +864,9 @@ def build_fig7_official_sota(data: dict) -> None:
 # FIGURE 8: Coupled 3-Integral Drift & Ring/Thread Microbenchmarks
 # ==============================================================================
 def build_fig8_coupled_and_mech(data: dict) -> None:
-    fig = plt.figure(figsize=(3.35, 2.50))
-    ax_a = fig.add_axes([0.150, 0.245, 0.350, 0.660])
-    ax_b = fig.add_axes([0.625, 0.245, 0.350, 0.660])
+    fig = plt.figure(figsize=(3.35, 2.38))
+    ax_a = fig.add_axes([0.150, 0.245, 0.350, 0.590])
+    ax_b = fig.add_axes([0.625, 0.245, 0.350, 0.590])
 
     p5 = data["p5"]
     cats = ["Nyx\nZFP-Col", "Nyx\nPFPL-Col", "Runko\nZFP-Col", "Runko\nPFPL-Col"]
@@ -879,41 +879,46 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     xa = np.arange(4)
     cols = [C_CORAL_BAR if v > 0.1 else C_BLUE_BAR for v in max_err_pct]
     ecols = [C_CORAL_DARK if v > 0.1 else C_BLUE_DARK for v in max_err_pct]
-    ax_a.axhspan(0.1, 8.0, facecolor=C_CORAL_TINT, alpha=0.55, zorder=0)
+    ax_a.axhspan(0.1, 16.0, facecolor=C_CORAL_TINT, alpha=0.55, zorder=0)
     ax_a.axhline(0.1, color=C_CORAL_DARK, linestyle="--", linewidth=0.80, label="0.1% Contract")
     ax_a.bar(xa, max_err_pct, width=0.48, color=cols, edgecolor=ecols, linewidth=0.60, zorder=3)
     for i, v in enumerate(max_err_pct):
         if v > 0.1:
-            ax_a.text(i, v * 1.18, f"{v:.2f}%", ha="center", va="bottom", fontsize=5.8, color=C_CORAL_DARK, fontweight="bold")
-    ax_a.text(1.0, 2.0e-3, "RF-2Tier & FPc:\n0% exact drift", ha="center", va="center", fontsize=5.6,
+            ax_a.text(i, v * 1.22, f"{v:.2f}%", ha="center", va="bottom", fontsize=5.75, color=C_CORAL_DARK, fontweight="bold")
+    ax_a.text(1.0, 2.0e-3, "RF-2Tier & FPc:\n0% exact drift", ha="center", va="center", fontsize=5.55,
               color=C_RF_DARK, fontweight="bold",
               bbox=dict(boxstyle="round,pad=0.12", facecolor=C_RF_SOFT, edgecolor=C_RF, linewidth=0.45))
     ax_a.set_yscale("log")
-    ax_a.set_ylim(5e-7, 6.8)
+    ax_a.set_ylim(5e-7, 15.0)
+    ax_a.set_yticks([1e-6, 1e-4, 1e-2, 1e0])
     ax_a.set_ylabel("Max Integral Error (%)", labelpad=1.5, fontsize=7.2)
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels(cats, fontsize=5.9)
     ax_a.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_a.set_axisbelow(True)
-    ax_a.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, borderpad=0.12)
-    ax_a.text(0.5, -0.29, "(a) Coupled Integral Drift", transform=ax_a.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
+    ax_a.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=1, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.75, handlelength=1.25,
+                handletextpad=0.30, borderpad=0.14)
+    ax_a.text(0.5, -0.30, "(a) Coupled Integral Drift", transform=ax_a.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     threads = [1, 2, 4, 8, 16, 32]
     xt = np.arange(len(threads))
     hier_s = [p5[f"Runko|paired|mask|Hier|1|256|{t}"]["ms"] / 1000.0 for t in threads]
     flat_s = [p5[f"Runko|paired|mask|Flat|1|256|{t}"]["ms"] / 1000.0 for t in threads]
-    ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat Output")
+    ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat")
     ax_b.plot(xt, hier_s, marker="o", markersize=3.3, linestyle="-", linewidth=1.15, color=C_RF_DARK, label="Hier 2-Bit")
-    ax_b.text(3.55, 13.8, "1T→32T: 1.86x", ha="center", va="bottom", fontsize=5.7, color=INK_MID)
-    ax_b.set_ylim(8.0, 20.2)
+    ax_b.text(3.45, 13.8, "1T\u219232T: 1.86x", ha="center", va="bottom", fontsize=5.7, color=INK_MID)
+    ax_b.set_ylim(8.0, 20.0)
     ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=7.2)
     ax_b.set_xticks(xt)
     ax_b.set_xticklabels(["1", "2", "4", "8", "16", "32"], fontsize=6.5)
     ax_b.set_xlabel("CPU Threads (Runko 1%)", labelpad=1.5, fontsize=6.9)
     ax_b.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
     ax_b.set_axisbelow(True)
-    ax_b.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.8, borderpad=0.12)
-    ax_b.text(0.5, -0.29, "(b) EVEX SignCert Scaling", transform=ax_b.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
+    ax_b.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True,
+                facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.65, handlelength=0.95,
+                handletextpad=0.22, columnspacing=0.40, borderpad=0.14)
+    ax_b.text(0.5, -0.30, "(b) EVEX SignCert Scaling", transform=ax_b.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_coupled_and_mechanisms.pdf"
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
