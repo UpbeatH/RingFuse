@@ -1,4 +1,4 @@
-# RingFuse: Fused Derivative Zone Maps and Plane Rings for Exact Stencil Queries over Vector Archives
+# RingFuse: Exact Stencil Queries on Scientific Vector Archives via Derivative Zone Maps and Fused Plane Rings
 
 This repository provides the source code, equal-concurrency I/O benchmark harnesses, compiled upstream baseline drivers, measurement summaries, and vector figure reproduction scripts for **RingFuse**.
 
