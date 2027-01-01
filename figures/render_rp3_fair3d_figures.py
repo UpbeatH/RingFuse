@@ -453,7 +453,7 @@ def build_fig1_motivation(data: dict) -> None:
     fig.text(0.50, 0.008, "(c) Certificate Ablation on Undeclared 1% Strain (Same 20-Core Reader)", ha="center", va="bottom", fontsize=6.6, color=INK)
 
     out_pdf = FIG_DIR / "mot_rp3_empirical_motivation.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -502,7 +502,7 @@ def build_fig3_signcert_mech() -> None:
                handletextpad=0.3, columnspacing=0.6, borderpad=0.14)
 
     out_pdf = FIG_DIR / "rp3_signcert_motivation_and_cliff.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -560,7 +560,7 @@ def build_fig4_known_selectivity(data: dict) -> None:
                handlelength=1.00, handletextpad=0.22, columnspacing=0.38, borderpad=0.13)
 
     out_pdf = FIG_DIR / "fig_rp3_known_selectivity.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -635,7 +635,7 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
     fig.text(0.51, 0.008, "(b) 16\u00b3-Block Certificate Granularity vs. Retained Ideal Pruning", ha="center", va="bottom", fontsize=6.8, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_unseen_and_dualzone.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -702,7 +702,7 @@ def build_fig6_extreme_ooc_nfs(data: dict) -> None:
                 edgecolor=BORDER_NEUT, fontsize=5.2, handlelength=0.80, handletextpad=0.18, borderpad=0.10)
 
     out_pdf = FIG_DIR / "fig_rp3_extreme_ooc_nfs.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -842,7 +842,7 @@ def build_fig7_official_sota(data: dict) -> None:
                handletextpad=0.18, columnspacing=0.30, borderpad=0.12)
 
     out_pdf = FIG_DIR / "fig_rp3_official_sota.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
@@ -903,7 +903,7 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     ax_b.text(0.5, -0.29, "(b) EVEX SignCert Scaling", transform=ax_b.transAxes, ha="center", va="top", fontsize=7.0, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_coupled_and_mechanisms.pdf"
-    fig.savefig(out_pdf)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     _clean_verify_and_rasterize_pdf(out_pdf)
 
