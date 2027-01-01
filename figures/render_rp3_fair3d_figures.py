@@ -519,11 +519,11 @@ def build_fig4_known_selectivity(data: dict) -> None:
     x = np.arange(len(rates))
 
     series_spec = [
-        ("S1", "Raw-CPU-Buf", C_SLATE, "s", ":", 0.90, -0.06),
+        ("S1", "Raw-CPU-Buf", C_SLATE, "s", ":", 0.90, -0.05),
         ("S3", "FPcompress-GPU", C_BLUE_DARK, "D", "-.", 1.05, 0.00),
         ("S1d", "Raw-CPU-Direct", C_PURPLE, "*", "--", 1.05, 0.00),
-        ("S5", "RF-ExprHalo", C_RF_MID, "^", "-", 1.15, -0.06),
-        ("S6", "RF-MatRefine", C_RF_DARK, "o", "-", 1.25, +0.06),
+        ("S5", "RF-ExprHalo", C_RF_MID, "^", "-", 1.15, +0.05),
+        ("S6", "RF-MatRefine", C_RF_DARK, "o", "-", 1.25, -0.05),
     ]
 
     for ax, dom, cap, cap_lbl in [
@@ -534,15 +534,24 @@ def build_fig4_known_selectivity(data: dict) -> None:
             ys = [p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms"] for r in rates]
             ylo = [max(0.0, ys[i] - p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms_ci95"][0]) for i, r in enumerate(rates)]
             yhi = [max(0.0, p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms_ci95"][1] - ys[i]) for i, r in enumerate(rates)]
-            ax.errorbar(x + dx, ys, yerr=[ylo, yhi], label=lbl, color=col, marker=mk, markersize=2.7,
-                        linestyle=ls, linewidth=lw, elinewidth=0.65, capsize=1.85, capthick=0.65)
+            eb = ax.errorbar(x + dx, ys, yerr=[ylo, yhi], label=lbl, color=col, marker=mk, markersize=2.7,
+                             linestyle=ls, linewidth=lw, elinewidth=0.55, capsize=1.75, capthick=0.55)
+            for bar_col in eb[2]:
+                bar_col.set_alpha(0.72)
+            for cap_line in eb[1]:
+                cap_line.set_alpha(0.78)
         s7_rates = [1, 10]
         s7_x = np.array([1.06, 3.06])
         s7_y = [p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms"] for r in s7_rates]
         s7_lo = [max(0.0, s7_y[i] - p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms_ci95"][0]) for i, r in enumerate(s7_rates)]
         s7_hi = [max(0.0, p8[f"{dom}|K|known|{r}|{cap}|S7"]["ms_ci95"][1] - s7_y[i]) for i, r in enumerate(s7_rates)]
         ax.errorbar(s7_x, s7_y, yerr=[s7_lo, s7_hi], marker="P", markersize=3.4, linestyle="None",
-                    color=C_AMBER_DARK, elinewidth=0.65, capsize=1.85, capthick=0.65, zorder=6, label="RF-TwoTier-GPU")
+                    color=C_AMBER_DARK, elinewidth=0.55, capsize=1.75, capthick=0.55, zorder=6, label="RF-TwoTier-GPU")
+        if dom == "Runko":
+            ax.annotate("7/9: 87\u201394 ms\n(2 fsync spikes)",
+                        xy=(-0.05, 249.9), xytext=(-0.15, 390.0),
+                        fontsize=5.15, color=C_RF_DARK, ha="left", va="center", linespacing=1.05,
+                        arrowprops=dict(arrowstyle="-", color=C_RF_DARK, lw=0.45, alpha=0.75))
 
         ax.set_yscale("log")
         ax.set_ylim(45.0, 2200.0)
