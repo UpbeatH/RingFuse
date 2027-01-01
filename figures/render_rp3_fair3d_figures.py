@@ -729,7 +729,8 @@ def build_fig7_official_sota(data: dict) -> None:
             "QPET*": (0.18, 3900.0, "left"),
             "RF-2Tier": (0.95, 8900.0, "center"),
             "TileDB": (1.48, 7200.0, "left"),
-            "ProDM*": (3.92, 31000.0, "right"),
+            "QProR*": (2.55, 29500.0, "right"),
+            "ProDM*": (4.05, 28500.0, "right"),
         },
         "Runko": {
             "RF-Mat": (4.35, 138.0, "left"),
@@ -743,7 +744,8 @@ def build_fig7_official_sota(data: dict) -> None:
             "QPET*": (0.36, 6900.0, "left"),
             "RF-2Tier": (2.32, 8100.0, "left"),
             "TileDB": (2.68, 15200.0, "left"),
-            "ProDM*": (7.95, 58000.0, "right"),
+            "QProR*": (5.20, 52000.0, "right"),
+            "ProDM*": (8.10, 55000.0, "right"),
         },
     }
 
@@ -801,6 +803,7 @@ def build_fig7_official_sota(data: dict) -> None:
         approx_pts = [
             (p5[f"{dom}|query|native|HSZcurl|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|query|native|HSZcurl|1|{cap}|None"]["ms"], "HSZ*"),
             qpet_pt,
+            (p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["ms"], "QProR*"),
             (p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["ms"], "ProDM*"),
         ]
         for gx, gy, lbl in approx_pts:
@@ -826,10 +829,10 @@ def build_fig7_official_sota(data: dict) -> None:
         ax.text(0.5, -0.26, panel_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
 
     ax_a.set_ylabel("Cold Query Time (ms)", labelpad=1.5, fontsize=6.8)
-    h_rf = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_RF_DARK, markeredgecolor=INK, markersize=4.4, label="RingFuse Exact")
-    h_ex = plt.Line2D([0], [0], marker="D", color="w", markerfacecolor=C_BLUE_DARK, markeredgecolor=INK, markersize=4.1, label="Baseline Exact")
-    h_eu = plt.Line2D([0], [0], marker="h", color="w", markerfacecolor="white", markeredgecolor=C_AMBER_DARK, markeredgewidth=0.85, markersize=4.4, label="†Unverified Wrapper")
-    h_ap = plt.Line2D([0], [0], marker="X", color="w", markerfacecolor=C_CORAL_TINT, markeredgecolor=C_CORAL_DARK, markersize=4.4, label="*Lossy / Prog.")
+    h_rf = plt.Line2D([0], [0], marker="o", linestyle="None", markerfacecolor=C_RF_DARK, markeredgecolor=INK, markersize=4.4, label="RingFuse Exact")
+    h_ex = plt.Line2D([0], [0], marker="D", linestyle="None", markerfacecolor=C_BLUE_DARK, markeredgecolor=INK, markersize=4.1, label="Baseline Exact")
+    h_eu = plt.Line2D([0], [0], marker="h", linestyle="None", markerfacecolor="white", markeredgecolor=C_AMBER_DARK, markeredgewidth=0.85, markersize=4.4, label="†Unverified Wrapper")
+    h_ap = plt.Line2D([0], [0], marker="X", linestyle="None", markerfacecolor=C_CORAL_TINT, markeredgecolor=C_CORAL_DARK, markersize=4.4, label="*Lossy / Prog.")
     fig.legend(handles=[h_rf, h_ex, h_eu, h_ap], loc="upper center", bbox_to_anchor=(0.50, 0.995), ncol=4,
                frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.85,
                handletextpad=0.18, columnspacing=0.32, borderpad=0.12)
@@ -884,7 +887,7 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     flat_s = [p5[f"Runko|paired|mask|Flat|1|256|{t}"]["ms"] / 1000.0 for t in threads]
     ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat Output")
     ax_b.plot(xt, hier_s, marker="o", markersize=3.3, linestyle="-", linewidth=1.15, color=C_RF_DARK, label="Hier 2-Bit")
-    ax_b.text(3.3, 11.1, f"1T→32T: 1.86x\n(Zstd+I/O bound)", ha="center", va="bottom", fontsize=4.75, color=INK_MID)
+    ax_b.text(3.65, 13.5, "1T→32T: 1.86x\n(Zstd+I/O bound)", ha="center", va="bottom", fontsize=4.75, color=INK_MID)
     ax_b.set_ylim(8.0, 20.2)
     ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=6.7)
     ax_b.set_xticks(xt)
