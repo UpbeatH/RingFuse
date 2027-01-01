@@ -524,8 +524,8 @@ def build_fig4_known_selectivity(data: dict) -> None:
     ]
 
     for ax, dom, cap, cap_lbl in [
-        (ax_a, "Nyx", 192, "(a) Nyx $512^3$ (192M Cap)"),
-        (ax_b, "Runko", 256, "(b) Runko $640^3$ (256M Cap)"),
+        (ax_a, "Nyx", 192, "(a) Nyx 512\u00b3 (192M Cap)"),
+        (ax_b, "Runko", 256, "(b) Runko 640\u00b3 (256M Cap)"),
     ]:
         for arm, lbl, col, mk, ls, lw in series_spec:
             ys = [p8[f"{dom}|K|known|{r}|{cap}|{arm}"]["ms"] for r in rates]
@@ -615,8 +615,8 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
     bw_b = 0.32
     nyx_ret = [m0["Nyx"][b]["retained_pct"] for b in cert_bytes]
     rk_ret = [m0["Runko"][b]["retained_pct"] for b in cert_bytes]
-    ax_b.bar(xb - bw_b / 2, nyx_ret, width=bw_b, color=C_RF, edgecolor=INK, linewidth=0.55, label="Nyx $16^3$ (120 pairs)")
-    ax_b.bar(xb + bw_b / 2, rk_ret, width=bw_b, color=C_BLUE_BAR, edgecolor=C_BLUE_DARK, linewidth=0.55, hatch="//", label="Runko $16^3$ (120 pairs)")
+    ax_b.bar(xb - bw_b / 2, nyx_ret, width=bw_b, color=C_RF, edgecolor=INK, linewidth=0.55, label="Nyx 16\u00b3 (120 pairs)")
+    ax_b.bar(xb + bw_b / 2, rk_ret, width=bw_b, color=C_BLUE_BAR, edgecolor=C_BLUE_DARK, linewidth=0.55, hatch="//", label="Runko 16\u00b3 (120 pairs)")
     ax_b.text(0.0, 3.0, "0.0%", ha="center", va="bottom", fontsize=5.4, color=C_CORAL_DARK, fontweight="bold")
     ax_b.set_ylim(0.0, 95.0)
     ax_b.set_yticks([0, 25, 50, 75])
@@ -628,7 +628,7 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
     ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, 1.24), ncol=2, frameon=True,
                 facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1, handlelength=0.85,
                 handletextpad=0.22, columnspacing=0.50, borderpad=0.11)
-    fig.text(0.54, 0.008, "(b) $16^3$-Block Certificate Granularity vs. Retained Ideal Pruning", ha="center", va="bottom", fontsize=6.5, color=INK)
+    fig.text(0.54, 0.008, "(b) 16\u00b3-Block Certificate Granularity vs. Retained Ideal Pruning", ha="center", va="bottom", fontsize=6.5, color=INK)
 
     out_pdf = FIG_DIR / "fig_rp3_unseen_and_dualzone.pdf"
     fig.savefig(out_pdf)
@@ -750,8 +750,8 @@ def build_fig7_official_sota(data: dict) -> None:
     }
 
     for ax, dom, cap, panel_lbl in [
-        (ax_a, "Nyx", 192, "(a) Nyx $512^3$ (1% Sel.)"),
-        (ax_b, "Runko", 256, "(b) Runko $640^3$ (1% Sel.)"),
+        (ax_a, "Nyx", 192, "(a) Nyx 512\u00b3 (1% Sel.)"),
+        (ax_b, "Runko", 256, "(b) Runko 640\u00b3 (1% Sel.)"),
     ]:
         pos = label_pos[dom]
         exact_pts = [
