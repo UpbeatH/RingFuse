@@ -9,7 +9,9 @@ with TrueType Type-42 outlines (zero Type-3 fonts), bottom subcaptions, and unif
 
 from __future__ import annotations
 
+import argparse
 import csv
+import hashlib
 import json
 import os
 import statistics
@@ -205,13 +207,26 @@ def _med(x):
     return None
 
 
-def load_sealed_metrics() -> dict:
+def _sha256_file(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def load_sealed_metrics(mode: str = "auto") -> dict:
     mt_path = SEALED_DIR / "RP3_FINAL_FAIR3D_PACKAGE" / "MASTER_TABLES.json"
     cal_path = SEALED_DIR / "phase3" / "CAL_ESTIMATES.tsv"
     sum_path = SEALED_DIR / "SUMMARY.json"
     p8_path = PHASE8_DIR / "IOEQ_TABLES.json"
-    if not (mt_path.exists() and p8_path.exists()) and CACHE_JSON.exists():
+    if mode == "cache":
+        if not CACHE_JSON.exists():
+            raise FileNotFoundError(f"Requested --mode cache, but {CACHE_JSON} does not exist")
+        print(f"[INPUT] mode=cache file={CACHE_JSON.name} sha256={_sha256_file(CACHE_JSON)}")
         return json.loads(CACHE_JSON.read_text(encoding="utf-8"))
+    if mode == "raw" and not (mt_path.exists() and p8_path.exists()):
+        raise FileNotFoundError(f"Requested --mode raw, but raw tables not found under {SEALED_DIR} and {PHASE8_DIR}")
+    if not (mt_path.exists() and p8_path.exists()) and CACHE_JSON.exists():
+        print(f"[INPUT] mode=auto(cache) file={CACHE_JSON.name} sha256={_sha256_file(CACHE_JSON)}")
+        return json.loads(CACHE_JSON.read_text(encoding="utf-8"))
+    print(f"[INPUT] mode={mode}(raw) master_sha256={_sha256_file(mt_path)} ioeq_sha256={_sha256_file(p8_path)}")
 
     mt = json.loads(mt_path.read_text(encoding="utf-8"))
     sm = json.loads(sum_path.read_text(encoding="utf-8"))
@@ -524,18 +539,21 @@ def build_fig4_known_selectivity(data: dict) -> None:
 
         ax.set_yscale("log")
         ax.set_ylim(45.0, 2200.0)
+        ax.set_yticks([50, 100, 200, 500, 1000, 2000])
+        ax.get_yaxis().set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{int(y)}"))
         ax.set_xticks(x)
         ax.set_xticklabels(["0.1", "1", "5", "10", "25"], fontsize=5.9)
-        ax.set_xlabel("Target Selectivity (%)", labelpad=1.5, fontsize=6.4)
+        ax.set_xlabel("Nominal Selectivity (%)", labelpad=1.5, fontsize=6.3)
         ax.grid(axis="y", linestyle=":", color=BORDER_NEUT, alpha=0.85)
         ax.set_axisbelow(True)
         ax.text(0.5, -0.25, cap_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
 
+    ax_b.set_yticklabels([])
     ax_a.set_ylabel("Cold End-to-End Time (ms)", labelpad=1.5, fontsize=6.7)
     handles, labels = ax_a.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.52, 0.995), ncol=4,
-               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.0,
-               handlelength=1.0, handletextpad=0.22, columnspacing=0.38, borderpad=0.12)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.52, 0.995), ncol=3,
+               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.25,
+               handlelength=1.05, handletextpad=0.24, columnspacing=0.42, borderpad=0.13)
 
     out_pdf = FIG_DIR / "fig_rp3_known_selectivity.pdf"
     fig.savefig(out_pdf)
@@ -705,7 +723,7 @@ def build_fig7_official_sota(data: dict) -> None:
             "RF-Grad": (2.22, 275.0, "left"),
             "RawDirect": (2.18, 415.0, "left"),
             "FPc": (0.86, 610.0, "right"),
-            "Eureka": (0.88, 1080.0, "right"),
+            "Eureka†": (0.88, 1080.0, "right"),
             "Blosc2": (1.42, 2450.0, "left"),
             "HSZ*": (0.28, 2250.0, "left"),
             "QPET*": (0.18, 3900.0, "left"),
@@ -719,7 +737,7 @@ def build_fig7_official_sota(data: dict) -> None:
             "RF-Grad": (3.65, 420.0, "left"),
             "RawDirect": (3.55, 655.0, "left"),
             "FPc": (1.55, 880.0, "right"),
-            "Eureka": (1.40, 2250.0, "right"),
+            "Eureka†": (1.40, 2250.0, "right"),
             "Blosc2": (2.48, 4550.0, "left"),
             "HSZ*": (0.52, 4150.0, "left"),
             "QPET*": (0.36, 6900.0, "left"),
@@ -743,7 +761,6 @@ def build_fig7_official_sota(data: dict) -> None:
             (p8[f"{dom}|K|known|1|{cap}|S3"]["arch_mib"] / 1024.0, p8[f"{dom}|K|known|1|{cap}|S3"]["ms"], "FPc", C_BLUE_DARK, "D"),
             (p5[f"{dom}|query|native|Blosc2|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|query|native|Blosc2|1|{cap}|None"]["ms"], "Blosc2", C_SLATE_DARK, "v"),
             (p5[f"{dom}|query|native|TileDB|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|query|native|TileDB|1|{cap}|None"]["ms"], "TileDB", C_SLATE, "<"),
-            (p5[f"{dom}|query|native|Eureka|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|query|native|Eureka|1|{cap}|None"]["ms"], "Eureka", C_AMBER_DARK, "h"),
         ]
         for gx, gy, lbl, col, mk in exact_pts:
             tx, ty, ha = pos[lbl]
@@ -759,6 +776,22 @@ def build_fig7_official_sota(data: dict) -> None:
                 fontweight="bold" if lbl.startswith("RF") else "normal",
                 arrowprops=dict(arrowstyle="-", lw=0.42, color=col, alpha=0.65, shrinkA=0.5, shrinkB=2.2),
             )
+
+        # Eureka single-process wrapper: timing measured on declared FP64 Q + AVL index, unmodified MPI parity unverified
+        eu_x = p5[f"{dom}|query|native|Eureka|1|{cap}|None"]["arch_mib"] / 1024.0
+        eu_y = p5[f"{dom}|query|native|Eureka|1|{cap}|None"]["ms"]
+        etx, ety, eha = pos["Eureka†"]
+        ax.scatter([eu_x], [eu_y], facecolors="white", edgecolors=C_AMBER_DARK, marker="h", s=23, linewidths=0.85, zorder=5)
+        ax.annotate(
+            "Eureka†",
+            xy=(eu_x, eu_y),
+            xytext=(etx, ety),
+            fontsize=4.65,
+            ha=eha,
+            va="center",
+            color=C_AMBER_DARK,
+            arrowprops=dict(arrowstyle="-", lw=0.42, color=C_AMBER_DARK, alpha=0.65, shrinkA=0.5, shrinkB=2.2),
+        )
 
         qpet_pt = (
             (qpet_nyx["1"]["arch_mib"] / 1024.0, qpet_nyx["1"]["ms"], "QPET*")
@@ -793,12 +826,13 @@ def build_fig7_official_sota(data: dict) -> None:
         ax.text(0.5, -0.26, panel_lbl, transform=ax.transAxes, ha="center", va="top", fontsize=6.6, color=INK)
 
     ax_a.set_ylabel("Cold Query Time (ms)", labelpad=1.5, fontsize=6.8)
-    h_rf = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_RF_DARK, markeredgecolor=INK, markersize=4.5, label="RingFuse Exact")
-    h_ex = plt.Line2D([0], [0], marker="D", color="w", markerfacecolor=C_BLUE_DARK, markeredgecolor=INK, markersize=4.2, label="Baseline Exact")
-    h_ap = plt.Line2D([0], [0], marker="X", color="w", markerfacecolor=C_CORAL_TINT, markeredgecolor=C_CORAL_DARK, markersize=4.5, label="*Lossy / Prog. Mask")
-    fig.legend(handles=[h_rf, h_ex, h_ap], loc="upper center", bbox_to_anchor=(0.52, 0.995), ncol=3,
-               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=5.1,
-               handletextpad=0.2, columnspacing=0.42, borderpad=0.13)
+    h_rf = plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_RF_DARK, markeredgecolor=INK, markersize=4.4, label="RingFuse Exact")
+    h_ex = plt.Line2D([0], [0], marker="D", color="w", markerfacecolor=C_BLUE_DARK, markeredgecolor=INK, markersize=4.1, label="Baseline Exact")
+    h_eu = plt.Line2D([0], [0], marker="h", color="w", markerfacecolor="white", markeredgecolor=C_AMBER_DARK, markeredgewidth=0.85, markersize=4.4, label="†Unverified Wrapper")
+    h_ap = plt.Line2D([0], [0], marker="X", color="w", markerfacecolor=C_CORAL_TINT, markeredgecolor=C_CORAL_DARK, markersize=4.4, label="*Lossy / Prog.")
+    fig.legend(handles=[h_rf, h_ex, h_eu, h_ap], loc="upper center", bbox_to_anchor=(0.50, 0.995), ncol=4,
+               frameon=True, facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.85,
+               handletextpad=0.18, columnspacing=0.32, borderpad=0.12)
 
     out_pdf = FIG_DIR / "fig_rp3_official_sota.pdf"
     fig.savefig(out_pdf)
@@ -850,6 +884,7 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     flat_s = [p5[f"Runko|paired|mask|Flat|1|256|{t}"]["ms"] / 1000.0 for t in threads]
     ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat Output")
     ax_b.plot(xt, hier_s, marker="o", markersize=3.3, linestyle="-", linewidth=1.15, color=C_RF_DARK, label="Hier 2-Bit")
+    ax_b.text(3.3, 11.1, f"1T→32T: 1.86x\n(Zstd+I/O bound)", ha="center", va="bottom", fontsize=4.75, color=INK_MID)
     ax_b.set_ylim(8.0, 20.2)
     ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=6.7)
     ax_b.set_xticks(xt)
@@ -867,7 +902,11 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
 
 
 def main() -> None:
-    data = load_sealed_metrics()
+    parser = argparse.ArgumentParser(description="Regenerate RingFuse PVLDB vector figures.")
+    parser.add_argument("--mode", choices=["auto", "cache", "raw"], default="auto",
+                        help="Load metrics from published fair3d_plotted_metrics.json (cache) or raw phase directories (raw).")
+    args = parser.parse_args()
+    data = load_sealed_metrics(args.mode)
     build_fig1_motivation(data)
     build_fig3_signcert_mech()
     build_fig4_known_selectivity(data)

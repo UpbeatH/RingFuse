@@ -24,11 +24,43 @@ inline void guard(bool ok,const char* why){if(!ok)throw std::runtime_error(why);
 inline int number(const char* name,int def){const char* s=getenv(name);return s?std::stoi(s):def;}
 inline int depth(){int d=number("IOEQ_DEPTH",20);guard(d>0&&d<=32,"depth");return d;}
 inline size_t piece(){return number("IOEQ_CAP",192)==64?262144:1048576;}
-inline void bind_reader(int j){
+inline std::vector<int> cpu_list(){
+ int cpus=number("IOEQ_CPUS",20);
+ guard(cpus>=1&&cpus<=256,"cpu count");
+ std::vector<int> ids;
+ if(const char* raw=getenv("IOEQ_CPU_LIST");raw&&*raw){
+  const char* p=raw;
+  while(*p){
+   char* end=nullptr;long v=std::strtol(p,&end,10);
+   guard(end!=p&&v>=0&&v<CPU_SETSIZE,"cpu list entry");
+   ids.push_back(int(v));
+   if(*end==',')p=end+1;
+   else{guard(!*end,"cpu list syntax");break;}
+  }
+  guard(int(ids.size())==cpus,"cpu list length");
+ }else{
+  int base=number("IOEQ_FIRST",26);
+#ifdef PROCEDURAL_ONLY
+  guard(base>=0&&base+cpus<=CPU_SETSIZE,"cpu set");
+#else
+  guard(base>=0&&base+cpus<=CPU_SETSIZE&&(cpus==20||cpus==8),"cpu set");
+#endif
+  for(int i=0;i<cpus;i++)ids.push_back(base+i);
+ }
+ return ids;
+}
+inline void validate_cpu_list(const std::vector<int>& ids){
+ cpu_set_t prev;CPU_ZERO(&prev);
+ guard(!pthread_getaffinity_np(pthread_self(),sizeof(prev),&prev),"get affinity");
+ for(int id:ids){
+  cpu_set_t test;CPU_ZERO(&test);CPU_SET(id,&test);
+  guard(!pthread_setaffinity_np(pthread_self(),sizeof(test),&test),"reader affinity precheck");
+ }
+ guard(!pthread_setaffinity_np(pthread_self(),sizeof(prev),&prev),"restore affinity");
+}
+inline void bind_reader(int j,const std::vector<int>& ids){
  // libgomp may already have pinned the initial thread to one core.
- int cpus=number("IOEQ_CPUS",20),base=number("IOEQ_FIRST",26);
- guard((base==26&&cpus==20)||(base==4&&cpus==8),"cpu set");
- cpu_set_t mask;CPU_ZERO(&mask);CPU_SET(base+j%cpus,&mask);
+ cpu_set_t mask;CPU_ZERO(&mask);CPU_SET(ids[size_t(j)%ids.size()],&mask);
  guard(!pthread_setaffinity_np(pthread_self(),sizeof(mask),&mask),"reader affinity");
 }
 struct Stats {
@@ -41,6 +73,7 @@ class FairReader {
  struct Item {Req r;uint64_t ticket;};
  mutable std::mutex m;
  std::condition_variable wake,done,space;
+ std::vector<int> cpu_ids;
  std::vector<std::thread> pool;
  std::deque<Item> todo;
  std::map<uint64_t,size_t> left;
@@ -75,7 +108,7 @@ class FairReader {
   }
  }
  void worker(int j){
-  bind_reader(j);
+  bind_reader(j,cpu_ids);
   for(;;){
    std::unique_lock<std::mutex> l(m);
    wake.wait(l,[&]{return stop||!todo.empty();});
@@ -87,9 +120,12 @@ class FairReader {
   }
  }
  public:
- FairReader(int d=depth(),size_t p=piece(),bool od=false,bool lazy=false):limit(d),chunk(p),direct(od){
+ FairReader(int d=depth(),size_t p=piece(),bool od=false,bool lazy=false):cpu_ids(cpu_list()),limit(d),chunk(p),direct(od){
   guard(d>=1&&d<=32&&p>0&&p<=(1u<<20),"configuration");
-  if(!lazy)for(int j=0;j<d;j++)pool.emplace_back(&FairReader::worker,this,j);
+  if(!lazy){
+   validate_cpu_list(cpu_ids);
+   for(int j=0;j<d;j++)pool.emplace_back(&FairReader::worker,this,j);
+  }
  }
  ~FairReader(){
   {std::lock_guard<std::mutex> l(m);stop=true;}
