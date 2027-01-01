@@ -32,11 +32,12 @@ All operators evaluate interior centers $\Omega_{\mathrm{core}} = [1, N-1)^3$ ov
 
 - `src/phase8/` — Unified 20-core, `depth=20` equal-concurrency cold evaluation engine (`cpu8.cpp`, `zone8.cpp` / `zone8.hpp`, `fair_io.hpp`, `stream8.cu`, `tier8.cu`, `drive.cpp`, `scope8.py`, `common8.py`, `storage8.py`, `recipes8.py`, `stats8.py`).
 - `src/phase6/` — $16^3$-block certificate granularity study (`CompRange` 24 B, `Quad-8` 32 B, `Quad-8+` 34 B, `Quad-16` 64 B, `GradCert` 72 B) across 120 operator--selectivity pairs per field.
-- `src/phase4/` & `src/phase5/` — systemd D-Bus transient scope accounting (`common.py`, `billing2.py`, `admit5.py`), multi-field (`5.86 GiB` 6-field MHD) streaming plane rings, coupled exact-mask + 3-integral audit harnesses, and drivers for compiled upstream repositories (`TileDB` v2.24.2, `C-Blosc2` v2.15.2, `HDF5-Zstd3`, `Eureka`, `QPET`, `HSZ`, `STZ` v0.2.0, `ProDM`, `QProR`).
+- `src/phase4/` & `src/phase5/` — systemd D-Bus transient scope accounting (`common.py`, `billing2.py`, `admit5.py`), multi-field (`5.86 GiB` 6-field MHD) streaming plane rings, coupled exact-mask + 3-integral audit harnesses, and drivers for compiled upstream repositories (`TileDB` v2.24.2, `C-Blosc2` v2.15.2, `HDF5-Zstd3`, `Eureka`, `QPET`, `HSZ`, `STZ` v0.2.0, `QPro`, `PMGARD-HB`).
+  The drivers for Eureka, QPro, and PMGARD-HB (`eureka.cpp`, `progressive.cpp`) include adapted upstream sources (`writer5.inc`, `reader5.inc`, `prodm-vtot.inc`, `qoi-vtot.inc`) that are not redistributed here, so these drivers do not build from this repository alone.
 - `src/phase1/` & `src/phase3/` — Pinned upstream commit fetcher/builder (`fetch_official.sh`, `build_official.sh`), `mincore() == 0` cold page-cache verifier (`cold.py`), post-seal challenge generator (`challenge.py`), and CUDA plane-ring primitives.
 - `third_party/lc/` & `third_party/lc_speed/` — Official upstream BSD-3 lossless (`FPcompress` `SPratio` / `SPspeed`) and error-bounded (`PFPL`) GPU codecs by Martin Burtscher et al.
 - `scripts/` — One-command CPU build, 5-operator exact bitmask parity test, `RF-MatRefine` IEEE-754 `binary32` rounding-tie fallback unit test, and rejection-boundary check (`build_cpu_and_smoke.sh`, `smoke_test_exact_parity.py`), plus full CPU+CUDA build script (`build_gpu_all.sh`).
-- `results/` & `figures/` — Aggregated cold measurement tables (`IOEQ_TABLES.json`, `fair3d_plotted_metrics.json`, `CAPABILITY_MATRIX.tsv`, `results/README.md`) and vector figure generator (`render_rp3_fair3d_figures.py`).
+- `results/` & `figures/` — Aggregated and per-run cold measurement tables (`IOEQ_TABLES.json`, `runs_equal_io.csv`, `fair3d_plotted_metrics.json`, `CAPABILITY_MATRIX.tsv`, `results/README.md`) and vector figure generator (`render_rp3_fair3d_figures.py`).
 
 ## Quick Start: 1-Minute Exact Bitmask Parity & Tie-Fallback Smoke Test (CPU-Only)
 
@@ -50,6 +51,20 @@ This compiles `ucpu` and `uzone` and runs three self-contained verification suit
 1. **5-operator exact bitmask parity** across `ucpu` (buffered & `O_DIRECT`) and `uzone` (`RF-ExprHalo`, `RF-MatRefine`, `RF-GradCert`, `CompRange`) at `depth=1` and `depth=20`, checking exact $N^3/8$ output length and `FP + FN = 0` against pure `binary64` evaluation;
 2. **Deterministic `RF-MatRefine` `binary32` rounding-tie fallback** at $\tau \in \{1,\ \mathrm{nextafter}(1,-\infty),\ \mathrm{nextafter}(1,+\infty)\}$ triggering exact `ties = 3, 4, 3` halo-brick refinements with `0` bit flips;
 3. **Rejection boundary checks** verifying non-zero exit on `> FLT_MAX` overflow and unsupported post-seal operator IDs.
+
+## Running One Full-Scale Query by Hand
+
+The full binaries (`build/p8/cpu`, `zone`, `stream`, `tier`) refuse to start unless the caller holds an exclusive lock on file descriptor 9 and uses the 20-way read budget. Without it they exit with `lease number`.
+
+```bash
+touch ringfuse.lock; exec 9<>ringfuse.lock; flock -x 9
+export R01_LEASE_FD=9 RINGFUSE_LOCK_FILE=$PWD/ringfuse.lock
+export IOEQ_DEPTH=20 IOEQ_CPUS=20 IOEQ_FIRST=0 IOEQ_CAP=192 OMP_NUM_THREADS=20 OMP_WAIT_POLICY=passive
+# <input> <new output> <mode: 0 buffered, 1 O_DIRECT> <N> <op> <tau> <dx> <dy> <dz>
+build/p8/cpu nyx_512.f32 q.mask 1 512 0 <tau> 0 0 0
+```
+
+`IOEQ_FIRST` is the first of 20 consecutive cores; use `IOEQ_CPU_LIST=<20 comma-separated ids>` otherwise. The memory cap is applied by the caller, for example with `systemd-run --scope -p MemoryMax=192M -p MemorySwapMax=0`.
 
 ## Full CPU + CUDA Build & Figure Regeneration
 
@@ -66,11 +81,11 @@ python3 figures/render_rp3_fair3d_figures.py --mode cache
 ## Datasets and Cold Equal-Concurrency Protocol
 
 Full-scale benchmarks evaluate native 3D IEEE-754 `binary32` vector snapshots obtained from public scientific repositories:
-1. **Nyx $512^3$** cosmological baryonic velocity (`3 x 512^3`, `1.50 GiB` raw, LBNL AMReX/Nyx cosmological benchmark suite; place `velocity_{x,y,z}.f32` under `$RINGFUSE_CORPUS_DIR/nyx/raw/`).
+1. **Nyx $512^3$** cosmological baryonic velocity (`3 x 512^3`, `1.50 GiB` raw, LBNL AMReX/Nyx cosmological benchmark suite via SDRBench `https://sdrbench.github.io/`; place `velocity_{x,y,z}.f32` under `$RINGFUSE_CORPUS_DIR/nyx/raw/`).
 2. **Runko $640^3$** 3D radiative relativistic plasma turbulence (`3 x 640^3` magnetic field `/bx, /by, /bz` `2.93 GiB` raw; `6 x 640^3` coupled electromagnetic `(B, E)` `5.86 GiB` raw, from Zenodo record `10.5281/zenodo.12743684` `flds_2500.h5`; place under `$RINGFUSE_CORPUS_DIR/runko/flds_2500.h5`).
 
 Every cold run executes inside a fresh `systemd` cgroup v2 scope (`MemoryMax=64M/128M/192M/256M`, `MemorySwapMax=0`), calls `fsync` + `posix_fadvise(POSIX_FADV_DONTNEED)`, and verifies zero resident OS page-cache pages via `PROT_NONE` `mmap` + `mincore()` (`src/phase3/cold.py` and `src/phase5/admit5.py`) before dispatching workers pinned to 20 physical cores with an identical ceiling of 20 in-flight read requests (`depth=20`). Note that `mincore()` proves a cold Linux kernel page cache (and cold NFSv4.2 client cache); NVMe internal controller DRAM/SLC caches and remote NFS server caches are not controlled.
 
 ## License
 
-Released under the MIT License (see `LICENSE`). Upstream LC GPU codec files under `third_party/` retain their original BSD 3-Clause license by Martin Burtscher et al.
+Released under the MIT License (see `LICENSE`). Upstream LC GPU codec files under `third_party/` retain their original BSD 3-Clause license by Martin Burtscher et al. The full license text is in `third_party/LICENSE-LC-BSD3.txt`.

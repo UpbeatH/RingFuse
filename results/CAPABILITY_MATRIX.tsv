@@ -1,10 +1,10 @@
 arm	pinned_interface	operator	restriction	issued	finished	matched	different	failed	evidence
-Eureka	1556b804996bb119afa4317e1c977d8fb8ffac78	declared Q range	Adapted official AVL pair. No native vector stencil.	20	20	0	20	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
+Eureka	1556b804996bb119afa4317e1c977d8fb8ffac78	declared Q range	Single-process wrapper of ours around the official AVL pair; latency only. Mask parity of the unmodified MPI binary was not tested, so no match counts are reported.	20	20	n/a	n/a	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 QPET	5d17cb1647caf001bd7355c617856c72c4b6475e	component Laplacian	Official HPEZ CLI. Q unsupported.	20	10	0	10	10	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 HSZcurl	40c77284c339c820f9b5a105f205fb72e2701162	curl squared	Upstream SZp pre-prediction with halo. No Q claim.	20	20	0	20	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 HSZdx	40c77284c339c820f9b5a105f205fb72e2701162	component gradient norm squared	Upstream partials with halo.	20	20	0	20	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 STZ	e9ed8257af4511450cd806b2e51b4a5d727cc376	scalar box retrieval	Selected 128 cubes only. No full-domain claim.	20	20	0	20	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 TileDB	76cd03c39d459b7659ccccb692864d81dd87d36c	primary via common stencil	Full tiled array, exact adapter.	20	20	20	0	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
 Blosc2	f1278b90056a99c35592e964f549f1f2ba13f05c	primary via common stencil	Full schunk array, exact adapter.	20	20	20	0	0	phase5/Nyx_query_SUMMARY.json,phase5/Runko_query_SUMMARY.json
-ProDM	680b744232fa40598a73c9aae6dffdf87e45d6b8	vector magnitude	Adaptive approximate retrieval in shards.	20	20	0	20	0	phase5/Nyx_progressive_SUMMARY.json,phase5/Runko_progressive_SUMMARY.json
-QProR	b03856490dd2f123e17c404fc0a2f48a7392dd03	vector magnitude	Adaptive approximate retrieval in shards.	20	20	0	20	0	phase5/Nyx_progressive_SUMMARY.json,phase5/Runko_progressive_SUMMARY.json
+QPro	680b744232fa40598a73c9aae6dffdf87e45d6b8	vector magnitude	Official repository Linus-Li-1037/ProDM, weighted bitplanes, retrieval in shards.	20	20	0	20	0	phase5/Nyx_progressive_SUMMARY.json,phase5/Runko_progressive_SUMMARY.json
+PMGARD-HB	b03856490dd2f123e17c404fc0a2f48a7392dd03	vector magnitude	Official repository Linus-Li-1037/qoi-control, unweighted bitplanes, retrieval in shards.	20	20	0	20	0	phase5/Nyx_progressive_SUMMARY.json,phase5/Runko_progressive_SUMMARY.json

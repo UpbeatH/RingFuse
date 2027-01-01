@@ -604,7 +604,7 @@ def build_fig5_unseen_and_m0(data: dict) -> None:
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.48, 1.36), ncol=3, frameon=True,
                 facecolor="white", edgecolor=BORDER_NEUT, fontsize=4.95, handlelength=0.80,
                 handletextpad=0.20, columnspacing=0.35, borderpad=0.11)
-    ax_a.text(0.5, -0.36, "(a) Post-Seal Unseen Derivatives at 1% Selectivity (Equal 20-Core I/O)", transform=ax_a.transAxes,
+    ax_a.text(0.5, -0.36, "(a) Undeclared Derivatives at 1% Selectivity (Equal 20-Core I/O)", transform=ax_a.transAxes,
               ha="center", va="top", fontsize=6.4, color=INK)
 
     # ---- (b) Certificate Byte Budget on RingFuse's 16^3 Blocks (120 Pairs/Field) ----
@@ -729,8 +729,8 @@ def build_fig7_official_sota(data: dict) -> None:
             "QPET*": (0.18, 3900.0, "left"),
             "RF-2Tier": (0.95, 8900.0, "center"),
             "TileDB": (1.48, 7200.0, "left"),
-            "QProR*": (2.55, 29500.0, "right"),
-            "ProDM*": (4.05, 28500.0, "right"),
+            "PMGARD-HB*": (2.60, 29500.0, "right"),
+            "QPro*": (4.05, 28500.0, "right"),
         },
         "Runko": {
             "RF-Mat": (4.35, 138.0, "left"),
@@ -744,8 +744,8 @@ def build_fig7_official_sota(data: dict) -> None:
             "QPET*": (0.36, 6900.0, "left"),
             "RF-2Tier": (2.32, 8100.0, "left"),
             "TileDB": (2.68, 15200.0, "left"),
-            "QProR*": (5.20, 52000.0, "right"),
-            "ProDM*": (8.10, 55000.0, "right"),
+            "PMGARD-HB*": (5.25, 52000.0, "right"),
+            "QPro*": (8.10, 55000.0, "right"),
         },
     }
 
@@ -803,8 +803,8 @@ def build_fig7_official_sota(data: dict) -> None:
         approx_pts = [
             (p5[f"{dom}|query|native|HSZcurl|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|query|native|HSZcurl|1|{cap}|None"]["ms"], "HSZ*"),
             qpet_pt,
-            (p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["ms"], "QProR*"),
-            (p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["ms"], "ProDM*"),
+            (p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|QProR|1|{cap}|None"]["ms"], "PMGARD-HB*"),
+            (p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["arch_mib"] / 1024.0, p5[f"{dom}|progressive|native|ProDM|1|{cap}|None"]["ms"], "QPro*"),
         ]
         for gx, gy, lbl in approx_pts:
             tx, ty, ha = pos[lbl]
@@ -887,7 +887,7 @@ def build_fig8_coupled_and_mech(data: dict) -> None:
     flat_s = [p5[f"Runko|paired|mask|Flat|1|256|{t}"]["ms"] / 1000.0 for t in threads]
     ax_b.plot(xt, flat_s, marker="s", markersize=3.2, linestyle="--", linewidth=0.95, color=C_SLATE_DARK, label="Flat Output")
     ax_b.plot(xt, hier_s, marker="o", markersize=3.3, linestyle="-", linewidth=1.15, color=C_RF_DARK, label="Hier 2-Bit")
-    ax_b.text(3.65, 13.5, "1T→32T: 1.86x\n(Zstd+I/O bound)", ha="center", va="bottom", fontsize=4.75, color=INK_MID)
+    ax_b.text(3.65, 13.8, "1T→32T: 1.86x", ha="center", va="bottom", fontsize=4.85, color=INK_MID)
     ax_b.set_ylim(8.0, 20.2)
     ax_b.set_ylabel("Cold E2E Time (s)", labelpad=1.5, fontsize=6.7)
     ax_b.set_xticks(xt)
