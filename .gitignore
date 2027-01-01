@@ -1,0 +1,7 @@
+build/
+out/
+git/
+tmp/
+*.o
+*.lock
+__pycache__/
