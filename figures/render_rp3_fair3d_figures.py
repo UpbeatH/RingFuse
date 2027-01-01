@@ -462,26 +462,25 @@ def build_fig1_motivation(data: dict) -> None:
 # FIGURE 3: SignCert Outward Interval Mechanism Schematic (3.35 x 1.84 in)
 # ==============================================================================
 def build_fig3_signcert_mech() -> None:
-    fig = plt.figure(figsize=(3.35, 1.98))
-    ax1 = fig.add_axes([0.150, 0.215, 0.825, 0.580])
+    fig = plt.figure(figsize=(3.35, 1.94))
+    ax1 = fig.add_axes([0.135, 0.195, 0.840, 0.585])
 
-    x = np.linspace(0, 4.0, 480)
-    q_ref = 0.86 * np.tanh(1.42 * (x - 2.0))
-    q_hat = q_ref + 0.095 * np.sin(5.6 * x) * np.exp(-0.5 * (x - 2.0) ** 2)
-    rad = 0.165 + 0.04 * np.abs(np.gradient(q_hat, x))
+    x = np.linspace(0.0, 3.0, 450)
+    q_ref = 0.88 * np.tanh(1.85 * (x - 1.5))
+    q_hat = q_ref + 0.095 * np.sin(6.8 * x) * np.exp(-0.7 * (x - 1.5) ** 2)
+    rad = 0.155 + 0.035 * np.abs(np.gradient(q_hat, x))
     q_lo = q_hat - rad
     q_hi = q_hat + rad
 
     block_bounds = [
-        (0.0, 1.0, "Pruned\n(State 00)", C_SLATE_TINT, C_SLATE_DARK, 0.84),
-        (1.0, 2.0, "Mixed (01)\n$[Q_{\\mathrm{lo}}, Q_{\\mathrm{hi}}]$", C_AMBER_TINT, C_AMBER_DARK, 0.84),
-        (2.0, 3.0, "Mixed (01)\n$[Q_{\\mathrm{lo}}, Q_{\\mathrm{hi}}]$", C_AMBER_TINT, C_AMBER_DARK, 1.22),
-        (3.0, 4.0, "All-Hit\n(State 11)", C_RF_TINT, C_RF_DARK, 1.22),
+        (0.0, 1.0, "Pruned\n(State 00)", C_SLATE_TINT, C_SLATE_DARK, 0.86),
+        (1.0, 2.0, "Mixed (State 01)\n$[Q_{\\mathrm{lo}}, Q_{\\mathrm{hi}}]$", C_AMBER_TINT, C_AMBER_DARK, 1.08),
+        (2.0, 3.0, "All-Hit\n(State 11)", C_RF_TINT, C_RF_DARK, 0.22),
     ]
     for x0, x1, lbl, fcol, tcol, ypos in block_bounds:
         ax1.add_patch(patches.Rectangle((x0, -1.18), x1 - x0, 2.80, linewidth=0.65,
                                         edgecolor=BORDER_NEUT, facecolor=fcol, zorder=0))
-        ax1.text(0.5 * (x0 + x1), ypos, lbl, ha="center", va="center", fontsize=6.4, color=tcol, fontweight="bold")
+        ax1.text(0.5 * (x0 + x1), ypos, lbl, ha="center", va="center", fontsize=6.45, color=tcol, fontweight="bold")
 
     ax1.axhline(0.0, color=INK, linewidth=0.80, zorder=2)
     ax1.fill_between(x, q_lo, q_hi, color=C_CORAL, alpha=0.16, zorder=2, label="Outward $[Q_{\\mathrm{lo}}, Q_{\\mathrm{hi}}]$")
@@ -491,15 +490,15 @@ def build_fig3_signcert_mech() -> None:
     ax1.plot(x, q_ref, color=C_RF_DARK, linewidth=1.25, zorder=4, label="Exact $\\mathrm{fl}_{64}(O) - \\tau$")
     ax1.plot(x, q_hat, color=C_BLUE_DARK, linestyle="--", linewidth=0.85, zorder=4, label="Approx. Base / FP32")
 
-    ax1.set_xlim(0.0, 4.0)
+    ax1.set_xlim(0.0, 3.0)
     ax1.set_ylim(-1.18, 1.62)
-    ax1.set_xticks([0.5, 1.5, 2.5, 3.5])
-    ax1.set_xticklabels(["Block $B_0$", "Block $B_1$", "Block $B_2$", "Block $B_3$"], fontsize=6.7)
+    ax1.set_xticks([0.5, 1.5, 2.5])
+    ax1.set_xticklabels(["Block $B_0$", "Block $B_1$", "Block $B_2$"], fontsize=6.7)
     ax1.set_yticks([-1.0, 0.0, 1.0])
     ax1.set_ylabel("Shifted Value $O(s) - \\tau$", labelpad=1.5, fontsize=7.3)
-    ax1.legend(loc="upper left", bbox_to_anchor=(-0.03, 1.33), ncol=2, frameon=True,
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True,
                facecolor="white", edgecolor=BORDER_NEUT, fontsize=6.1, handlelength=1.1,
-               handletextpad=0.3, columnspacing=0.6, borderpad=0.14)
+               handletextpad=0.3, columnspacing=0.75, borderpad=0.16)
 
     out_pdf = FIG_DIR / "rp3_signcert_motivation_and_cliff.pdf"
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
